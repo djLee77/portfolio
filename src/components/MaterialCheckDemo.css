@@ -13,7 +13,7 @@
   --orange: #b5681c;
   color: var(--foreground);
   width: 100%;
-  max-width: 880px;
+  max-width: 1000px;
   min-width: 0;
   margin: 0 auto;
   font-size: 14px;
@@ -46,11 +46,30 @@
 .aps-material-entry__open { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 46px; border: none; padding: .8rem .7rem; border-radius: 10px; margin-top: 1.2rem; background: #3182f6; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .aps-material-entry__open svg { flex-shrink: 0; }
 .aps-material-entry__note { display: block; margin-top: .7rem; color: #6b7c91; font-size: .75rem; line-height: 1.6; text-align: center; }
-.aps-material-dialog { position: fixed; inset: 0; width: min(1040px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid #dce6f5; border-radius: 22px; background: #fff; color: #243247; box-shadow: 0 28px 90px #172d4b30; overflow: auto; overscroll-behavior: contain; }
-.aps-material-dialog::backdrop { background: #16283d70; backdrop-filter: blur(8px); }
+.aps-material-dialog { position: fixed; inset: 0; width: min(1120px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid #dce6f5; border-radius: 22px; background: #fff; color: #243247; box-shadow: 0 28px 90px #172d4b30; overflow: auto; overscroll-behavior: contain; }
+.aps-material-dialog::backdrop { background: #16283d70; backdrop-filter: blur(10px); animation: aps-material-backdrop-in .45s ease-out both; }
+.aps-material-dialog[data-state="closing"]::backdrop { animation: aps-material-backdrop-out .24s ease-in both; }
 .aps-material-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(1rem, 3vw, 1.8rem) clamp(1rem, 4vw, 2.3rem); border-bottom: 1px solid #e5eaf1; }
 .aps-material-dialog__header span { display: block; color: #246ed1; font-size: .75rem; font-weight: 700; letter-spacing: .08em; margin-bottom: .4rem; }
 .aps-material-dialog__header h3 { font-size: clamp(1.2rem, 3vw, 1.7rem); line-height: 1.4; margin: 0; }
 .aps-material-dialog__header button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; background: #f1f5fa; color: #4b5e76; border: 0; border-radius: 50%; cursor: pointer; }
 .aps-material-dialog__body { padding: clamp(1rem, 4vw, 2.3rem); }
 body:has(.aps-material-dialog[open]) { overflow: hidden; }
+
+.material-check-demo__scene .ma-piece-id { font-size: 10px; font-weight: 700; }
+.material-check-demo__message { margin: .6rem 0 .8rem; padding: .8rem 1rem; border-radius: 12px; background: #f1f6fd; font-size: .875rem; min-height: 4.8em; }
+.aps-material-dialog { transform-origin: 50% 45%; }
+.aps-material-dialog__header { position: sticky; top: 0; z-index: 5; background: linear-gradient(110deg, #f0f6ffff, #ffffffed 65%); backdrop-filter: blur(16px); }
+.aps-material-dialog__header::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #3182f6, #9ecbff, #dceaff); }
+.aps-material-dialog__header button:focus-visible { outline: 3px solid #3182f6; outline-offset: 3px; }
+@keyframes aps-material-backdrop-in {
+  from { background: #16283d00; backdrop-filter: blur(0); }
+  to { background: #16283d70; backdrop-filter: blur(10px); }
+}
+@keyframes aps-material-backdrop-out {
+  from { background: #16283d70; backdrop-filter: blur(10px); }
+  to { background: #16283d00; backdrop-filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aps-material-dialog::backdrop, .aps-material-dialog[data-state="closing"]::backdrop { animation-duration: .1s; }
+}
