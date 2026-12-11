@@ -1,47 +1,45 @@
-import { motion } from 'framer-motion';
+import { useId, useRef, useState } from 'react';
+import { Boxes, Play, X } from 'lucide-react';
+import { MaterialCheckDemo } from './MaterialCheckDemo';
+import './MaterialCheckDemo.css';
 
 export function ApsDetailView() {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '2.5rem' }}>
-      <div style={{ marginBottom: '2rem', maxWidth: '800px' }}>
-        <h4 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1e293b', marginBottom: '1rem' }}>
-          Overview
-        </h4>
-        <p style={{ color: '#475569', lineHeight: 1.7, fontSize: '1.05rem' }}>
-          This section is a placeholder for the future interactive node-graph visualization. 
-          It will demonstrate the complex scheduling algorithms, worker placement constraints, 
-          and domain modeling rules used in the APS engine.
-        </p>
-      </div>
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const titleId = useId();
 
-      {/* Placeholder Canvas for Nodes/Graphs */}
-      <div 
-        style={{ 
-          flex: 1, 
-          borderRadius: '16px', 
-          backgroundColor: '#ffffff',
-          border: '1px dashed #cbd5e1',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'relative',
-          overflow: 'hidden'
-        }}
+  const openDemo = () => {
+    dialogRef.current?.showModal();
+    setIsOpen(true);
+  };
+
+  return (
+    <div className="aps-material-entry">
+      <div className="aps-material-entry__icon"><Boxes size={26} aria-hidden="true" /></div>
+      <p className="aps-material-entry__eyebrow">Material availability</p>
+      <h5>자재점검, 움직임으로 이해하기</h5>
+      <p>설비에 투입된 작업물의 자재 소요를 기록하고, 마지막에 긴급한 계획부터 자재를 할당하는 과정을 직접 확인할 수 있습니다.</p>
+      <button type="button" onClick={openDemo} className="aps-material-entry__open">
+        <Play size={17} aria-hidden="true" />
+        자재점검 애니메이션 보기
+      </button>
+      <span className="aps-material-entry__note">가상 데이터로 구성한 공개용 데모</span>
+
+      <dialog
+        ref={dialogRef}
+        className="aps-material-dialog"
+        aria-labelledby={titleId}
+        onClose={() => setIsOpen(false)}
+        onClick={event => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}
       >
-        <div style={{ position: 'absolute', inset: 0, opacity: 0.03, backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
-        
-        <motion.div 
-          animate={{ scale: [1, 1.05, 1], opacity: [0.5, 0.8, 0.5] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          style={{ textAlign: 'center', zIndex: 10 }}
-        >
-          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⚙️</div>
-          <p style={{ fontWeight: 600, color: '#64748b', letterSpacing: '0.05em' }}>
-            INTERACTIVE GRAPH ENGINE<br/>
-            <span style={{ fontSize: '0.8rem', fontWeight: 400 }}>(To be implemented)</span>
-          </p>
-        </motion.div>
-      </div>
+        <div className="aps-material-dialog__content">
+          <header className="aps-material-dialog__header">
+            <div><span>APS · INTERACTIVE DEMO</span><h3 id={titleId}>자재 가용성 점검</h3></div>
+            <button type="button" autoFocus aria-label="자재점검 상세 닫기" onClick={() => dialogRef.current?.close()}><X size={22} aria-hidden="true" /></button>
+          </header>
+          <div className="aps-material-dialog__body">{isOpen && <MaterialCheckDemo />}</div>
+        </div>
+      </dialog>
     </div>
   );
 }

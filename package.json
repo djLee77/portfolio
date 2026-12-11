@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:material": "node --test tests/material-check-model.test.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

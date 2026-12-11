@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { LinkedListGraph } from './LinkedListGraph';
+import { ApsDetailView } from './ApsDetailView';
 import { EngineGraph } from './EngineGraph';
 import { WorkflowGraph } from './WorkflowGraph';
+import './BuildSection.css';
 
 const projects = [
   {
@@ -85,10 +86,10 @@ export function BuildSection() {
         </h2>
       </div>
 
-      <div ref={wrapperRef} style={{ display: 'flex', height: '300vh', position: 'relative' }}>
+      <div ref={wrapperRef} className="build-projects" style={{ display: 'flex', height: '300vh', position: 'relative' }}>
         
         {/* 좌측: 스크롤 텍스트 구역 */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, display: 'var(--build-summary-display)', flexDirection: 'column' }}>
           {projects.map((project, i) => (
             <motion.div
               key={project.num}
@@ -115,11 +116,11 @@ export function BuildSection() {
         </div>
 
         {/* 우측: 3차원 디테일 텍스트 모션 구역 */}
-        <div style={{ flex: 1, position: 'sticky', top: 0, height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', padding: '4vh 8vw 4vh 2vw' }}>
+        <div style={{ flex: 1, position: 'sticky', top: 0, height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', minWidth: 0, padding: 'var(--build-detail-padding)' }}>
           
           <motion.div 
             style={{ 
-              width: '100%', maxWidth: '90%', height: '70vh', borderRadius: '24px', background: '#ffffff', 
+              width: '100%', maxWidth: 'var(--build-card-width)', height: 'var(--build-card-height)', borderRadius: '24px', background: '#ffffff',
               boxShadow: '0 20px 60px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.03)', 
               overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column',
               zIndex: 10
@@ -154,7 +155,7 @@ export function BuildSection() {
                     }}
                   >
                     {/* 카드 타이틀 헤더 */}
-                    <div style={{ padding: '1.5rem 2.5rem', borderBottom: '1px solid #f1f5f9', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '1rem', zIndex: 5 }}>
+                    <div style={{ padding: 'var(--build-header-padding)', borderBottom: '1px solid #f1f5f9', background: '#ffffff', display: 'flex', alignItems: 'center', gap: '1rem', zIndex: 5 }}>
                       <span style={{ fontSize: '0.85rem', fontWeight: 800, color: project.accent, background: `${project.accent}15`, padding: '0.4rem 0.8rem', borderRadius: '12px' }}>
                         {project.num}
                       </span>
@@ -164,7 +165,7 @@ export function BuildSection() {
                     </div>
 
                     {/* 카드 내용 바디 */}
-                    <div style={{ flex: 1, overflowY: 'auto', background: '#f8fafc', padding: '2rem 3rem' }}>
+                    <div style={{ flex: 1, overflowY: 'auto', background: '#f8fafc', padding: 'var(--build-body-padding)' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
                         
                         <div>
@@ -201,7 +202,7 @@ export function BuildSection() {
 
                         {project.num === '03' && (
                           <div style={{ marginTop: '0.5rem', animation: 'fadeIn 0.5s ease-in' }}>
-                            <LinkedListGraph />
+                            <ApsDetailView />
                           </div>
                         )}
 

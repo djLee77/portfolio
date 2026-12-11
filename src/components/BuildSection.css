@@ -1,0 +1,20 @@
+.build-projects {
+  --build-summary-display: flex;
+  --build-detail-padding: 4vh 8vw 4vh 2vw;
+  --build-card-width: 90%;
+  --build-card-height: 70vh;
+  --build-header-padding: 1.5rem 2.5rem;
+  --build-body-padding: 2rem 3rem;
+}
+
+@media (max-width: 900px) {
+  /* The detail card already includes the project summary on narrow screens. */
+  .build-projects {
+    --build-summary-display: none;
+    --build-detail-padding: 4vh 5vw;
+    --build-card-width: 100%;
+    --build-card-height: 82dvh;
+    --build-header-padding: 1rem;
+    --build-body-padding: 1rem;
+  }
+}
