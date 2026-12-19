@@ -2,28 +2,13 @@ import { useState, useRef } from 'react';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 import { ApsDetailView } from './ApsDetailView';
 import { EngineGraph } from './EngineGraph';
-import { WorkflowGraph } from './WorkflowGraph';
 import './BuildSection.css';
 
+// detail: 카드 아래에 붙는 시각 자료. 표시 번호(num)와 따로 두어 목록 순서가 바뀌어도 어긋나지 않게 한다.
 const projects = [
   {
     num: '01',
-    tag: 'C# · TypeScript · React.js · Cytoscape.js',
-    company: 'VMS Solutions',
-    period: '2026.01 — 현재',
-    title: '신화인터텍 시스템\n 마이그레이션',
-    overview: '필름 생산/운송 계획 수립 자동화 시스템 마이그레이션. Agile/Sprint 기반으로 프로젝트를 진행하며, ERP 연동 워크플로우 설계부터 레거시 화면 전환, 시뮬레이션 엔진 재설계까지 전반을 담당.',
-    accent: '#3182f6',
-    role: '시뮬레이션 엔진 개발 · 웹 풀스택 개발 · 워크플로우 설계',
-    tech: ['C#', 'TypeScript', 'React.js', 'Cytoscape.js', 'MariaDB', 'Gitea', 'Nexus', 'CI/CD'],
-    achievements: [
-      'ERP 인터페이스 연동 워크플로우 설계 및 구축',
-      'JSP 기반 레거시 화면을 React.js + Java REST API + ORM 구조로 마이그레이션',
-      '시뮬레이션 엔진 마이그레이션 및 튜닝, 비즈니스 로직 재설계'
-    ],
-  },
-  {
-    num: '02',
+    detail: 'engineGraph',
     tag: 'C# · TypeScript · React.js · CI/CD',
     company: 'VMS Solutions',
     period: '2025.06 — 2025.12',
@@ -40,7 +25,8 @@ const projects = [
     ],
   },
   {
-    num: '03',
+    num: '02',
+    detail: 'materialDemo',
     tag: 'C# · 도메인 모델링 · 최적화',
     company: 'VMS Solutions',
     period: '2024.10 — 2025.05',
@@ -67,10 +53,10 @@ export function BuildSection() {
     offset: ['start start', 'end end'],
   });
 
+  // 스크롤 구간을 프로젝트 수만큼 같은 길이로 나눈다 (프로젝트를 더하거나 빼도 그대로 동작)
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    if (latest < 0.33) setActiveIndex(0);
-    else if (latest < 0.66) setActiveIndex(1);
-    else setActiveIndex(2);
+    const index = Math.floor(latest * projects.length);
+    setActiveIndex(Math.max(0, Math.min(projects.length - 1, index)));
   });
 
   const slideTransition = { duration: 0.85, ease: [0.16, 1, 0.3, 1] as const };
@@ -86,7 +72,7 @@ export function BuildSection() {
         </h2>
       </div>
 
-      <div ref={wrapperRef} className="build-projects" style={{ display: 'flex', height: '300vh', position: 'relative' }}>
+      <div ref={wrapperRef} className="build-projects" style={{ display: 'flex', height: `${projects.length * 100}vh`, position: 'relative' }}>
         
         {/* 좌측: 스크롤 텍스트 구역 */}
         {/* minWidth: 0 — 긴 제목이 이 칸을 넓혀 오른쪽 카드를 밀어내지 못하게 한다 */}
@@ -202,21 +188,15 @@ export function BuildSection() {
                           </ul>
                         </div>
 
-                        {project.num === '03' && (
+                        {project.detail === 'materialDemo' && (
                           <div style={{ marginTop: '0.5rem', animation: 'fadeIn 0.5s ease-in' }}>
                             <ApsDetailView />
                           </div>
                         )}
 
-                        {project.num === '02' && (
+                        {project.detail === 'engineGraph' && (
                           <div style={{ marginTop: '0.5rem', animation: 'fadeIn 0.5s ease-in' }}>
                             <EngineGraph />
-                          </div>
-                        )}
-
-                        {project.num === '01' && (
-                          <div style={{ marginTop: '0.5rem', animation: 'fadeIn 0.5s ease-in' }}>
-                            <WorkflowGraph />
                           </div>
                         )}
 
