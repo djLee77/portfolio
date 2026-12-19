@@ -22,6 +22,9 @@ html {
   color: var(--text-primary);
   overflow-x: clip;
   min-height: 100vh;
+  /* 한글은 기본값이면 글자 사이 어디서든 줄이 바뀐다. 어절 단위로만 바꾸고, 칸보다 긴 어절만 예외로 끊는다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 h1,

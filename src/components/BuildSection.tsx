@@ -89,7 +89,8 @@ export function BuildSection() {
       <div ref={wrapperRef} className="build-projects" style={{ display: 'flex', height: '300vh', position: 'relative' }}>
         
         {/* 좌측: 스크롤 텍스트 구역 */}
-        <div style={{ flex: 1, display: 'var(--build-summary-display)', flexDirection: 'column' }}>
+        {/* minWidth: 0 — 긴 제목이 이 칸을 넓혀 오른쪽 카드를 밀어내지 못하게 한다 */}
+        <div style={{ flex: 1, minWidth: 0, display: 'var(--build-summary-display)', flexDirection: 'column' }}>
           {projects.map((project, i) => (
             <motion.div
               key={project.num}
@@ -105,7 +106,8 @@ export function BuildSection() {
                 <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>|</span>
                 <span style={{ fontSize: '0.95rem', fontWeight: 600 }}>{project.period}</span>
               </div>
-              <h3 style={{ fontSize: 'clamp(3.5rem, 6vw, 5.5rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.04em', lineHeight: 1.1, marginBottom: '1.6rem', whiteSpace: 'pre-line' }}>
+              {/* 가장 긴 어절("한화에어로스페이스", 9자)이 이 칸(글 영역 약 32vw)에 한 줄로 들어가는 크기 */}
+              <h3 style={{ fontSize: 'clamp(2rem, 3.6vw, 4rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.04em', lineHeight: 1.1, marginBottom: '1.6rem', whiteSpace: 'pre-line' }}>
                 {project.title}
               </h3>
               <p style={{ fontSize: '1.15rem', lineHeight: 1.8, color: 'var(--text-secondary, #64748b)', maxWidth: '650px' }}>

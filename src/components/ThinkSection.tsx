@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import type { Variants } from 'framer-motion';
+import './ThinkSection.css';
 
 const lines = [
   'BUILD',
@@ -8,6 +9,9 @@ const lines = [
   'LEARN',
   'REPEAT',
 ];
+
+// 인사말로 바뀔 때 글자 덩어리가 오른쪽으로 비켜서는 거리 (캐릭터가 나올 자리)
+const GREETING_SHIFT = '15vw';
 
 // ── 도미노 좌우(Y축) 첫 번째 상태(철학) Variants ──────────────────────────
 const introLetter: Variants = {
@@ -44,21 +48,37 @@ const greetingLetter: Variants = {
 };
 
 // ── 한 글자씩 쪼개고 Variant를 따로 받는 글로벌 인덱스 헬퍼 ──────────────────
-const renderLetters = (text: string, startIndex: number, variant: Variants) =>
-  text.split('').map((char, index) => (
-    <motion.span
-      key={index}
-      custom={startIndex + index} 
-      variants={variant}
-      style={{ 
-        display: 'inline-block', 
-        whiteSpace: 'pre',
-        transformOrigin: 'left center', 
-      }}
-    >
-      {char}
-    </motion.span>
-  ));
+// 글자마다 inline-block이면 브라우저가 글자 사이 어디서든 줄을 바꿀 수 있어 단어가 중간에서 끊긴다.
+// 단어를 nowrap 묶음으로 감싸 줄바꿈이 공백에서만 일어나게 한다. 글자별 지연 순번은 공백을 포함한 원래 위치 그대로다.
+const renderLetters = (text: string, startIndex: number, variant: Variants) => {
+  let offset = 0;
+  return text.split(' ').map((word, wordIndex) => {
+    const wordStart = startIndex + offset;
+    offset += word.length + 1;
+    if (!word) return null;
+    return (
+      <Fragment key={wordIndex}>
+        {wordIndex > 0 && ' '}
+        <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
+          {word.split('').map((char, index) => (
+            <motion.span
+              key={index}
+              custom={wordStart + index}
+              variants={variant}
+              style={{
+                display: 'inline-block',
+                whiteSpace: 'pre',
+                transformOrigin: 'left center',
+              }}
+            >
+              {char}
+            </motion.span>
+          ))}
+        </span>
+      </Fragment>
+    );
+  });
+};
 
 // 공통 베이스 스타일 타입
 const baseType = {
@@ -83,20 +103,19 @@ export function ThinkSection() {
 
   return (
     <section
+      className="think-hero"
       style={{
-        height: '100vh',
         position: 'relative',
         background: 'var(--bg-color)',
         overflow: 'hidden',
       }}
     >
       <div
+        className="think-hero__inner"
         style={{
-          height: '100%',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          padding: '0 6vw',
           position: 'relative',
           zIndex: 20,
         }}
@@ -121,7 +140,7 @@ export function ThinkSection() {
         {/* ③ 마스터 래퍼 */}
         <motion.div
           initial={{ x: 0 }}
-          animate={{ x: isFlipped ? '15vw' : '0vw' }}
+          animate={{ x: isFlipped ? GREETING_SHIFT : '0vw' }}
           transition={{ type: 'spring', damping: 16, stiffness: 80 }}
           style={{
             position: 'relative',
@@ -135,7 +154,8 @@ export function ThinkSection() {
               position: 'absolute',
               top: '-20vh',
               bottom: '-20vh',
-              right: '98%',
+              // 벽의 오른쪽 끝을 글자 시작선 바로 앞에 둔다. 98%였을 때는 래퍼 폭의 2%만큼 캐릭터가 첫 글자와 칩 위로 넘어왔다.
+              right: 'calc(100% + 0.5rem)',
               width: '55vw',
               overflow: 'hidden',
               zIndex: 10,
@@ -190,12 +210,13 @@ export function ThinkSection() {
                   <motion.p
                     key={i}
                     style={{
+                      // 폭뿐 아니라 높이에도 맞춰 줄어들어야 낮은 화면에서 넘치지 않는다.
                       fontSize:
                         i === 0
-                          ? 'clamp(5.5rem, 12vw, 10.5rem)'
+                          ? 'clamp(5.5rem, min(12vw, 20vh), 10.5rem)'
                           : i === 1
-                          ? 'clamp(3.5rem, 8vw, 7.5rem)'
-                          : 'clamp(2.5rem, 6vw, 5.8rem)',
+                          ? 'clamp(3.5rem, min(8vw, 13.5vh), 7.5rem)'
+                          : 'clamp(2.5rem, min(6vw, 10vh), 5.8rem)',
                       ...baseType,
                       letterSpacing: i === 0 ? '-0.05em' : '-0.04em',
                     }}
@@ -216,12 +237,14 @@ export function ThinkSection() {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '1rem',
+                // 래퍼는 폭 100%인 채로 15vw 밀리므로, 인사말은 그만큼 좁혀야 오른쪽 여백 안에 들어온다.
+                maxWidth: `calc(100% - ${GREETING_SHIFT})`,
                 pointerEvents: isFlipped ? 'auto' : 'none',
               }}
             >
               <motion.p
                 style={{
-                  fontSize: 'clamp(1.5rem, 3.5vw, 3rem)',
+                  fontSize: 'clamp(1.25rem, min(3.5vw, 5.8vh), 3rem)',
                   ...baseType,
                   color: 'var(--text-secondary)',
                   fontWeight: 700,
@@ -238,7 +261,7 @@ export function ThinkSection() {
 
               <motion.p
                 style={{
-                  fontSize: 'clamp(3rem, 7.5vw, 8rem)',
+                  fontSize: 'clamp(2.25rem, min(7.5vw, 12.5vh), 8rem)',
                   ...baseType,
                   letterSpacing: '-0.04em',
                   lineHeight: 1.15,
@@ -253,7 +276,7 @@ export function ThinkSection() {
 
               <motion.p
                 style={{
-                  fontSize: 'clamp(3rem, 7.5vw, 8rem)',
+                  fontSize: 'clamp(2.25rem, min(7.5vw, 12.5vh), 8rem)',
                   ...baseType,
                   letterSpacing: '-0.04em',
                   lineHeight: 1.15,
@@ -268,7 +291,7 @@ export function ThinkSection() {
 
               <motion.p
                 style={{
-                  fontSize: 'clamp(2rem, 5vw, 5rem)',
+                  fontSize: 'clamp(1.6rem, min(5vw, 8.3vh), 5rem)',
                   ...baseType,
                   color: 'var(--accent)',
                   letterSpacing: '-0.03em',
@@ -289,9 +312,11 @@ export function ThinkSection() {
                 style={{
                   display: 'flex',
                   flexWrap: 'wrap',
-                  gap: '0.8rem',
+                  gap: 'clamp(0.5rem, 1.6vw, 0.8rem)',
+                  // 칩 안쪽 여백과 점 크기는 em이라 이 글자 크기를 따라 함께 줄어든다.
+                  fontSize: 'clamp(0.8125rem, 2.6vw, 1rem)',
                   marginTop: 'clamp(1.5rem, 4vh, 3.5rem)',
-                  width: '95%',
+                  width: '100%',
                   pointerEvents: isFlipped ? 'auto' : 'none',
                 }}
               >
@@ -320,13 +345,13 @@ export function ThinkSection() {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '0.6rem',
-                      padding: '0.55rem 1.25rem',
+                      gap: '0.6em',
+                      padding: '0.55em 1.25em',
                       borderRadius: '50px',
                       backgroundColor: 'rgba(255, 255, 255, 0.7)',
                       backdropFilter: 'blur(12px)',
                       color: '#334155',
-                      fontSize: '1rem',
+                      fontSize: '1em',
                       fontWeight: 600,
                       fontFamily: 'Space Grotesk, sans-serif',
                       boxShadow: `0 4px 12px ${skill.color}10, 0 1px 2px rgba(0,0,0,0.02)`,
@@ -335,7 +360,7 @@ export function ThinkSection() {
                       transition: 'background-color 0.3s ease, box-shadow 0.3s ease'
                     }}
                   >
-                    <span style={{ color: skill.color, fontSize: '0.75rem' }}>●</span>
+                    <span style={{ color: skill.color, fontSize: '0.75em' }}>●</span>
                     {skill.name}
                   </motion.span>
                 ))}

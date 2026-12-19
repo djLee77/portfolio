@@ -205,7 +205,8 @@ export function ConnectSection() {
             flexDirection: 'column',
             gap: '2.5rem',
             background: '#ffffff',
-            padding: '4rem',
+            // 좁은 화면에서는 안쪽 여백을 줄여 입력칸 폭을 확보한다 (375px에서 4rem이면 입력칸이 198px뿐이었다)
+            padding: 'clamp(1.5rem, 6vw, 4rem)',
             borderRadius: '32px',
             boxShadow: '0 30px 80px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.03)',
             textAlign: 'left'
@@ -254,6 +255,7 @@ export function ConnectSection() {
               opacity: isSubmitting ? 0.7 : 1,
               marginTop: '1rem',
               letterSpacing: '0.05em',
+              whiteSpace: 'nowrap',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
