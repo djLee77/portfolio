@@ -64,11 +64,18 @@ export function AboutSection() {
              <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>Education & Activities</h3>
            </div>
            
-           {/* Edu Item */}
+           {/* Edu Item — 같은 학교에서 받은 두 학위를 최근 순으로 적는다 */}
            <div style={{ marginBottom: '3rem', padding: '1.5rem', background: '#f9fafb', borderRadius: '16px', border: '1px solid #f1f5f9' }}>
-             <p style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent)', marginBottom: '0.5rem', letterSpacing: '0.05em' }}>2022.02 졸업</p>
-             <p style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.4rem', letterSpacing: '-0.02em' }}>인하공업전문대학</p>
-             <p style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', fontWeight: 500 }}>컴퓨터정보공학과 전공심화과정 학사</p>
+             <p style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.9rem', letterSpacing: '-0.02em' }}>인하공업전문대학</p>
+             {[
+               { date: '2024.02 졸업', degree: '컴퓨터정보공학과 전공심화과정 학사' },
+               { date: '2022.02 졸업', degree: '컴퓨터정보공학과 전문학사' },
+             ].map(({ date, degree }) => (
+               <div key={date} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0.2rem 0.9rem', marginTop: '0.5rem' }}>
+                 <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{date}</span>
+                 <span style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', fontWeight: 500 }}>{degree}</span>
+               </div>
+             ))}
            </div>
 
            {/* Activity Item 1 */}
