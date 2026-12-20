@@ -41,6 +41,8 @@
   position: absolute;
   top: calc(var(--nav-height) + clamp(0.75rem, 3.5vh, 2.5rem));
   left: var(--page-gutter);
+  /* 책상 그림보다 앞에 */
+  z-index: 2;
   color: var(--accent-ink);
   font-size: 0.95rem;
   font-weight: 800;
@@ -57,6 +59,8 @@
 /* 지갑과 명함이 놓이는 자리. 명함은 이 자리의 한가운데에 있고, 지갑이 아래로 내려가면서 명함이 드러난다. */
 .intro__set {
   position: relative;
+  /* 책상 그림보다 앞에 */
+  z-index: 1;
   width: calc(var(--card-w) + 2.6rem);
   height: calc(var(--card-h) + 2.4rem);
   perspective: 1600px;
@@ -242,6 +246,7 @@
   position: absolute;
   right: var(--page-gutter);
   bottom: 2.5rem;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 0.6rem;

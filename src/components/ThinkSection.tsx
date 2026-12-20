@@ -1,6 +1,7 @@
 import { useRef, useSyncExternalStore } from 'react';
 import type { CSSProperties } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
+import { DeskScene } from './DeskScene';
 import { aboutAt, flatLayoutQuery, introScreens, poseAt } from './introSequence';
 import { profileCard } from './profileCard';
 import './ThinkSection.css';
@@ -41,8 +42,10 @@ export function ThinkSection() {
         className="intro__stage"
         data-side="front"
         data-label="think"
-        style={flat ? undefined : ({ '--rise': rise, '--flip': flip } as unknown as CSSProperties)}
+        style={flat ? undefined : ({ '--rise': rise, '--flip': flip, '--drift': scrollYProgress } as unknown as CSSProperties)}
       >
+        <DeskScene />
+
         <p className="intro__label intro__label--think">01 — Think</p>
         <p className="intro__label intro__label--about" aria-hidden="true">02 — About</p>
 
