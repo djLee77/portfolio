@@ -1,16 +1,17 @@
 .material-check-demo {
-  --background: #fff;
-  --foreground: #243247;
-  --muted-foreground: #596b81;
-  --ma-edge: #bac7d8;
-  --ma-metal: #eff3f8;
-  --ma-side: #d6dfea;
-  --job-01: #9a641c;
-  --job-02: #3182f6;
-  --job-03: #b0556d;
-  --job-04: #7660bd;
+  /* 색은 사이트 공통 값(index.css)에서 가져온다. 작업물 네 개의 색은 테마의 살구·파랑·산호·보라다. */
+  --background: var(--surface);
+  --foreground: var(--text-primary);
+  --muted-foreground: var(--text-muted);
+  --ma-edge: #c3cbe6;
+  --ma-metal: #eef1fb;
+  --ma-side: #d5dcf2;
+  --job-01: #d98a2b;
+  --job-02: #4b67f0;
+  --job-03: #e0607a;
+  --job-04: #8a63e6;
   --green: #16816b;
-  --orange: #b5681c;
+  --orange: #c9642a;
   color: var(--foreground);
   width: 100%;
   max-width: 1000px;
@@ -22,25 +23,24 @@
 }
 .material-check-demo__heading h4 { font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 700; line-height: 1.5; margin: 0 0 .35rem; }
 .material-check-demo__heading p { color: var(--muted-foreground); font-size: .875rem; line-height: 1.6; }
-.material-check-demo__controls { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; }
-.material-check-demo__controls button { min-height: 44px; padding: .65rem 1rem; border: 1px solid #d6dfea; border-radius: 10px; background: #fff; color: #243247; font: inherit; font-weight: 600; cursor: pointer; }
-.material-check-demo__controls .material-check-demo__play { background: #1b64da; color: #fff; border-color: #1b64da; }
-.material-check-demo__controls button:hover:not(:disabled) { filter: brightness(.96); }
+.material-check-demo__controls { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.2rem; }
+.material-check-demo__controls button { min-height: 44px; padding: .65rem 1.1rem; border: 0; border-radius: var(--radius-control); background: var(--background); color: var(--foreground); font: inherit; font-weight: 700; cursor: pointer; }
+.material-check-demo__controls .material-check-demo__play { background: var(--accent); color: #fff; }
 .material-check-demo__controls button:disabled { opacity: .45; cursor: default; }
-.material-check-demo__controls button:focus-visible, .aps-material-entry button:focus-visible { outline: 3px solid #3182f6; outline-offset: 3px; }
+.material-check-demo__controls button:focus-visible, .aps-material-entry button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .material-check-demo__stages { display: flex; flex-wrap: wrap; list-style: none; gap: .4rem .9rem; margin: 1rem 0 .2rem; padding: 0; color: var(--muted-foreground); font-size: .875rem; }
 .material-check-demo__stages li { padding: .3rem 0; border-bottom: 2px solid transparent; }
-.material-check-demo__stages [aria-current=step] { color: #246ed1; border-bottom-color: #3182f6; font-weight: 700; }
+.material-check-demo__stages [aria-current=step] { color: var(--accent-ink); border-bottom-color: var(--accent); font-weight: 700; }
 .material-check-demo__scene {
   display: block;
   width: 100%;
   overflow: visible;
   /* 장면의 높이는 스크립트가 폭을 잰 뒤 다시 정한다. 그 전에 브라우저가 스크롤 위치를 잡아도(주소의 #, 새로고침)
      어긋나지 않도록 같은 값을 미리 적어 둔다. materialCheckLayout.ts와 맞는지는 테스트가 확인한다. */
-  height: 1298px;
+  height: 1277px;
 }
 @container (min-width: 620px) {
-  .material-check-demo__scene { height: 758px; }
+  .material-check-demo__scene { height: 799px; }
 }
 .material-check-demo__scene text { fill: var(--foreground); font-family: inherit; font-weight: 500; font-size: 14px; }
 .material-check-demo__scene .ma-small { font-size: 12px; }
@@ -48,8 +48,50 @@
 .material-check-demo__scene .ma-outline { stroke: var(--ma-edge); stroke-width: 1; stroke-linejoin: round; }
 .material-check-demo__scene .ma-line { stroke: var(--ma-edge); stroke-width: 1; fill: none; }
 .material-check-demo__scene .ma-number { font-variant-numeric: tabular-nums; }
-.material-check-demo__message { min-height: 3.2em; color: #243247; font-size: 1rem; line-height: 1.6; margin-top: .5rem; }
-.material-check-demo__disclosure { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid #e5eaf1; color: var(--muted-foreground); font-size: .8125rem; line-height: 1.7; }
+.material-check-demo__scene .ma-tiny { font-size: 11px; }
+.material-check-demo__scene .ma-strong { font-weight: 700; }
+.material-check-demo__scene .ma-warn { fill: #b8431f; font-weight: 700; }
+/* 입체 장면 위에 놓인 글자는 바탕색 테두리를 둘러, 뒤에 선이나 면이 지나가도 읽히게 한다. */
+.material-check-demo__scene .ma-halo { paint-order: stroke; stroke: #f4f6fd; stroke-width: 3px; stroke-linejoin: round; }
+/* 자재 칸의 바탕과 선반 */
+.material-check-demo__scene .ma-ground { fill: #f1f4fe; }
+.material-check-demo__scene .ma-shelf { fill: var(--ma-side); }
+
+/* ---------- 입체로 그리는 것들 ----------
+   상자는 윗면(--t), 왼쪽 앞면(--l), 오른쪽 앞면(--r) 세 면으로 그린다. 면과 같은 색의 굵은 선으로 모서리를 둥글린다. */
+.material-check-demo__scene .ma-solid polygon { stroke-width: 2; stroke-linejoin: round; }
+.material-check-demo__scene .ma-top { fill: var(--t); stroke: var(--t); }
+.material-check-demo__scene .ma-left { fill: var(--l); stroke: var(--l); }
+.material-check-demo__scene .ma-right { fill: var(--r); stroke: var(--r); }
+.material-check-demo__scene .ma-floor { --t: #e9edfb; --l: #dbe1f5; --r: #cfd6ef; }
+.material-check-demo__scene .ma-belt { --t: #4a5479; --l: #39426a; --r: #2f3759; }
+.material-check-demo__scene .ma-rollers { stroke: #8791b6; stroke-width: 2; stroke-dasharray: 2 10; stroke-linecap: round; }
+/* 설비: 기둥과 들보, 그 위의 머리는 무채색이다. 일하는 동안에는 누름판과 머리 위의 등이 그 작업물의 색이 된다. */
+.material-check-demo__scene .ma-post, .material-check-demo__scene .ma-beam { --t: #dfe5f7; --l: #c3cdea; --r: #b3bee0; }
+.material-check-demo__scene .ma-head { --t: #f4f6fd; --l: #e1e6f6; --r: #d3daf0; }
+.material-check-demo__scene .ma-cap { --t: #c9d3f3; --l: #aebbe6; --r: #9eaddc; }
+.material-check-demo__scene .ma-rod { stroke: #b3bee0; stroke-width: 3; stroke-linecap: round; }
+.material-check-demo__scene .ma-lamp { fill: #f4f6fd; stroke: #fff; stroke-width: 1.5; }
+.material-check-demo__scene .ma-lamp.is-active { fill: var(--job); }
+.material-check-demo__scene .ma-shadow { fill: rgba(60, 72, 140, .14); }
+/* 작업물과 자재 한 개: 작업물의 색(--job)에서 세 면의 색을 만든다. */
+.material-check-demo__scene .ma-piece, .material-check-demo__scene .ma-unit,
+.material-check-demo__scene .ma-head.is-active {
+  --t: color-mix(in srgb, var(--job) 55%, #fff);
+  --l: var(--job);
+  --r: color-mix(in srgb, var(--job) 84%, #1d2233);
+}
+.material-check-demo__scene .ma-piece--part { --t: color-mix(in srgb, var(--job) 28%, #fff); --l: color-mix(in srgb, var(--job) 60%, #fff); --r: color-mix(in srgb, var(--job) 76%, #fff); }
+.material-check-demo__scene .ma-solid.ma-unit polygon, .material-check-demo__scene .ma-solid.ma-stock polygon, .material-check-demo__scene .ma-solid.ma-slot polygon { stroke-width: 1.5; }
+/* 재고: 아직 누구의 것도 아닌 상자 */
+.material-check-demo__scene .ma-stock { --t: #dfe4f3; --l: #c3cbe2; --r: #b1bad6; }
+/* 요청 카드의 빈 자리 */
+.material-check-demo__scene .ma-solid.ma-slot polygon { fill: none; stroke: #9aa5c7; stroke-width: 1; stroke-dasharray: 2.5 2; }
+/* 지금 문구와, 자리만 잡는 나머지 문구들을 같은 칸에 겹쳐 둔다. 칸의 높이는 가장 긴 문구에 맞춰진다. */
+.material-check-demo__caption { display: grid; margin: .6rem 0 .8rem; padding: .8rem 1rem; border-radius: var(--radius-control); background: var(--surface-soft); color: var(--foreground); font-size: .875rem; line-height: 1.6; }
+.material-check-demo__caption > *, .material-check-demo__sizer > * { grid-area: 1 / 1; min-width: 0; }
+.material-check-demo__sizer { display: grid; visibility: hidden; }
+.material-check-demo__disclosure { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted-foreground); font-size: .8125rem; line-height: 1.7; }
 .aps-material-entry { padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid #dce6f5; border-radius: 16px; background: #fff; min-width: 0; }
 .aps-material-entry__icon { display: inline-flex; align-items: center; justify-content: center; padding: .75rem; color: #3182f6; background: #edf5ff; border-radius: 12px; margin-bottom: .9rem; }
 .aps-material-entry .aps-material-entry__eyebrow { color: #246ed1; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin-bottom: .4rem; }
@@ -69,7 +111,6 @@
 body:has(.aps-material-dialog[open]) { overflow: hidden; }
 
 .material-check-demo__scene .ma-piece-id { font-size: 10px; font-weight: 700; }
-.material-check-demo__message { margin: .6rem 0 .8rem; padding: .8rem 1rem; border-radius: 12px; background: #f1f6fd; font-size: .875rem; min-height: 4.8em; }
 .aps-material-dialog { transform-origin: 50% 45%; }
 .aps-material-dialog__header { position: sticky; top: 0; z-index: 5; background: linear-gradient(110deg, #f0f6ffff, #ffffffed 65%); backdrop-filter: blur(16px); }
 .aps-material-dialog__header::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #3182f6, #9ecbff, #dceaff); }
