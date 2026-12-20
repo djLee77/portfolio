@@ -80,7 +80,9 @@ test('the worker demo reserves its scene height in the stylesheet', () => {
   }
   // 화면이 낮으면 덜 키운다. 그래도 키우기 전의 높이보다 작아지지는 않는다.
   assert.equal(declared.scaledFloor, height(layout.designWidth));
-  assert.ok(declared.scaledReserve > 0, 'the enlarged scene leaves room in the viewport for the controls above it');
+  // 카드 전체가 한 화면에 들어오려면 화면 높이에서 상단 바(3.5rem), 카드 안쪽 여백(3.5rem),
+  // 장면 밖의 제목·버튼·단계·설명·범례·안내문(약 21.5rem)을 빼고도 여유가 남아야 한다.
+  assert.ok(declared.scaledReserve >= 30, `the enlarged scene leaves room for the rest of the card: ${declared.scaledReserve}rem`);
 });
 
 test('the material demo reserves its scene height in the stylesheet', () => {

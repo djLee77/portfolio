@@ -69,11 +69,11 @@
   .worker-demo__scene { height: 549px; }
 }
 /* 칸이 설계 폭(1000px)보다 넓으면 같은 장면을 통째로 키우므로, 높이도 폭에 비례한다.
-   다만 화면이 낮으면 덜 키운다: 제목부터 범례까지가 한 화면에 들어오도록 화면 높이에서 23rem
-   (상단 바, 장면 위의 제목·버튼·단계·설명, 장면 아래의 범례)을 뺀 값을 넘지 않는다.
+   다만 카드 전체가 한 화면에 들어오도록 화면 높이에서 35rem을 뺀 값을 넘지 않는다. 35rem은 상단 바(3.5rem),
+   카드 안쪽 여백(3.5rem), 장면 밖의 제목·버튼·단계·설명·범례·안내문(약 21.5rem)에 여유 6.5rem을 더한 값이다.
    그림은 남는 폭의 가운데에 놓이고, 키우기 전의 높이(483px)보다 작아지지는 않는다. */
 @container (min-width: 1000px) {
-  .worker-demo__scene { height: min(48.3cqw, max(483px, calc(100svh - 23rem))); }
+  .worker-demo__scene { height: min(48.3cqw, max(483px, calc(100svh - 35rem))); }
 }
 .worker-demo__scene text { fill: var(--wk-fg); font-family: inherit; font-weight: 500; font-size: 14px; }
 .worker-demo__scene .wk-s { font-size: 12px; }
