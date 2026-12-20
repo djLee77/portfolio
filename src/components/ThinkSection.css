@@ -1,13 +1,363 @@
-/* 히어로는 화면 높이를 채우되, 내용이 그보다 길면 잘리지 않고 아래로 늘어난다. */
-.think-hero {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
+/* 첫 화면의 구간. 화면 몇 장 높이이고(introSequence.ts의 introScreens), 그 안의 무대가 화면에 붙은 채로 연출이 진행된다.
+   무대가 붙어 있으려면 이 구간과 그 위쪽 요소에 overflow를 걸면 안 된다. */
+.intro {
+  position: relative;
+  height: calc(var(--intro-screens) * 100vh);
+  height: calc(var(--intro-screens) * 100svh);
 }
 
-.think-hero__inner {
-  flex: 1;
-  /* 위쪽은 화면 가장자리와의 간격, 아래쪽은 SCROLL 표시가 놓일 자리다. */
-  padding: clamp(3rem, 8vh, 6rem) var(--page-gutter) clamp(4.5rem, 10vh, 7rem);
+/* 상단 바의 About이 도착하는 자리. 구간을 --about-at만큼 내린 곳이다. */
+.intro__mark {
+  position: absolute;
+  top: calc((100% - 100vh) * var(--about-at) + var(--nav-height));
+  top: calc((100% - 100svh) * var(--about-at) + var(--nav-height));
+  left: 0;
+  width: 1px;
+  height: 1px;
+  scroll-margin-top: var(--nav-height);
+  pointer-events: none;
+}
+
+/* 무대. --rise(명함이 나온 정도)와 --flip(뒤집힌 정도)은 ThinkSection.tsx가 스크롤에 맞춰 적는다.
+   명함의 크기를 --card-w 하나로 정하고, 글자 크기와 여백은 모두 거기에 비례시켜 어느 화면에서나 같은 명함으로 보이게 한다. */
+.intro__stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100svh;
+  /* 무대의 가운데가 상단 바를 뺀 나머지의 가운데가 되도록 */
+  padding-top: var(--nav-height);
+  overflow: hidden;
+  --rise: 0;
+  --flip: 0;
+  --card-w: min(52rem, 84vw, 105svh);
+  --card-h: calc(var(--card-w) / 1.5);
+  --card-grow: 0.08;
+}
+
+.intro__label {
+  position: absolute;
+  top: calc(var(--nav-height) + clamp(0.75rem, 3.5vh, 2.5rem));
+  left: var(--page-gutter);
+  color: var(--accent-ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  transition: opacity 0.3s ease;
+}
+
+.intro__stage[data-label='think'] .intro__label--about,
+.intro__stage[data-label='about'] .intro__label--think {
+  opacity: 0;
+}
+
+/* 지갑과 명함이 놓이는 자리. 명함은 이 자리의 한가운데에 있고, 지갑이 아래로 내려가면서 명함이 드러난다. */
+.intro__set {
+  position: relative;
+  width: calc(var(--card-w) + 2.6rem);
+  height: calc(var(--card-h) + 2.4rem);
+  perspective: 1600px;
+}
+
+/* 지갑은 뒤판과 앞주머니 두 겹이고, 명함이 그 사이에 꽂혀 있다. 두 겹이 함께 화면 아래로 빠져나간다. */
+.intro__wallet-back,
+.intro__pocket {
+  transform: translateY(calc(var(--rise) * 100vh));
+}
+
+.intro__wallet-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 1.9rem;
+  background: #c9d3f8;
+  box-shadow: var(--shadow-card);
+}
+
+.intro__pocket {
+  position: absolute;
+  /* 주머니 위로 명함의 이름과 직무까지만 보인다. */
+  inset: 27% 0 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 1.2rem 1.2rem 1.9rem 1.9rem;
+  background: linear-gradient(180deg, #eef1ff 0%, #e1e7fe 100%);
+  box-shadow: 0 -12px 22px -18px rgba(40, 52, 120, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* 박음질 선 */
+.intro__pocket::before {
+  content: '';
+  position: absolute;
+  inset: 0.7rem;
+  border: 2px dashed rgba(75, 103, 240, 0.26);
+  border-radius: 0.75rem 0.75rem 1.3rem 1.3rem;
+  pointer-events: none;
+}
+
+/* 인사말은 한 문장이고, 줄마다 크기가 다르다. */
+.intro__greeting {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--card-w) * 0.012);
+  padding: 0 calc(var(--card-w) * 0.085);
+  color: var(--text-primary);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.intro__hello {
+  margin-bottom: calc(var(--card-w) * 0.01);
+  color: var(--text-secondary);
+  font-size: calc(var(--card-w) * 0.036);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.intro__line {
+  font-size: calc(var(--card-w) * 0.07);
+  letter-spacing: -0.04em;
+}
+
+.intro__me {
+  margin-top: calc(var(--card-w) * 0.014);
+  color: var(--accent-ink);
+  font-size: calc(var(--card-w) * 0.048);
+  letter-spacing: -0.03em;
+}
+
+/* 명함. 나오면서 조금 커지고, 더 내리면 가로축을 중심으로 위에서 아래로 뒤집힌다.
+   페이지를 내리는 방향으로 도는 것이라, 스크롤을 따라 굴러가는 것처럼 보인다. */
+.intro__card {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.3rem;
+  z-index: 2;
+  width: var(--card-w);
+  height: var(--card-h);
+  transform: scale(calc(1 + var(--rise) * var(--card-grow))) rotateX(calc(var(--flip) * 180deg));
+  transform-style: preserve-3d;
+}
+
+.intro__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--card-w) * 0.058) calc(var(--card-w) * 0.065);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.intro__face--back {
+  justify-content: center;
+  gap: calc(var(--card-w) * 0.022);
+  transform: rotateX(180deg);
+}
+
+.intro__who {
+  padding-bottom: calc(var(--card-w) * 0.026);
+  border-bottom: 1px solid var(--line);
+}
+
+.intro__name {
+  color: var(--text-primary);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: calc(var(--card-w) * 0.05);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.intro__name span {
+  margin-left: 0.4em;
+  color: var(--text-muted);
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.intro__role {
+  margin-top: calc(var(--card-w) * 0.006);
+  color: var(--accent-ink);
+  font-size: calc(var(--card-w) * 0.026);
+  font-weight: 700;
+}
+
+/* 항목 이름은 왼쪽에, 내용은 오른쪽에 한 줄씩 */
+.intro__rows {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--card-w) * 0.017);
+  margin-top: calc(var(--card-w) * 0.028);
+  font-size: calc(var(--card-w) * 0.0218);
+  line-height: 1.5;
+}
+
+.intro__row {
+  display: grid;
+  grid-template-columns: 3.3em minmax(0, 1fr);
+}
+
+.intro__row dt {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.intro__row dd {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-primary);
+}
+
+.intro__row dd span + span {
+  color: var(--text-secondary);
+}
+
+.intro__back-title {
+  color: var(--accent-ink);
+  font-size: calc(var(--card-w) * 0.022);
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.intro__face--back p {
+  color: var(--text-secondary);
+  font-size: calc(var(--card-w) * 0.0262);
+  line-height: 1.7;
+}
+
+/* 지갑이 내려가기 시작하면 바로 사라진다. */
+.intro__scroll {
+  position: absolute;
+  right: var(--page-gutter);
+  bottom: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  opacity: calc(1 - var(--rise) * 4);
+}
+
+/* 좁은 화면에서는 명함을 세로로 세운다. 가로 명함에는 앞면의 글이 다 들어가지 않는다. */
+@media (max-width: 640px) {
+  .intro__stage {
+    --card-w: min(84vw, 21rem, 52svh);
+    --card-h: calc(var(--card-w) * 1.5);
+    --card-grow: 0.04;
+  }
+
+  .intro__set {
+    width: calc(var(--card-w) + 1.6rem);
+    height: calc(var(--card-h) + 1.6rem);
+  }
+
+  .intro__card {
+    top: 0.8rem;
+    left: 0.8rem;
+  }
+
+  .intro__pocket {
+    inset: 20% 0 0;
+  }
+
+  .intro__label {
+    font-size: 0.8rem;
+  }
+
+  .intro__scroll {
+    bottom: 1rem;
+    font-size: 0.8rem;
+  }
+
+  .intro__greeting { padding: 0 calc(var(--card-w) * 0.1); }
+  .intro__hello { font-size: calc(var(--card-w) * 0.062); }
+  .intro__line { font-size: calc(var(--card-w) * 0.108); }
+  .intro__me { font-size: calc(var(--card-w) * 0.078); }
+
+  .intro__face { padding: calc(var(--card-w) * 0.075) calc(var(--card-w) * 0.07); }
+  .intro__name { font-size: calc(var(--card-w) * 0.09); }
+  .intro__role { font-size: calc(var(--card-w) * 0.05); }
+  .intro__rows { gap: calc(var(--card-w) * 0.03); font-size: max(11px, calc(var(--card-w) * 0.0415)); }
+  .intro__back-title { font-size: calc(var(--card-w) * 0.04); }
+  .intro__face--back { gap: calc(var(--card-w) * 0.04); }
+  .intro__face--back p { font-size: calc(var(--card-w) * 0.047); }
+}
+
+/* 움직임을 줄이도록 설정한 환경: 무대를 붙이지 않고 지갑(인사말), 명함 앞면, 뒷면을 위에서 아래로 차례로 놓는다.
+   가로로 눕힌 휴대폰처럼 아주 낮은 화면에서도 이렇게 한다. 명함을 화면 높이에 맞춰 줄이면 글자가 읽기 어렵게 작아진다. */
+@media (prefers-reduced-motion: reduce), (max-height: 520px) {
+  .intro {
+    height: auto;
+  }
+
+  .intro__stage {
+    position: static;
+    display: block;
+    /* 가운데 정렬은 무대가 화면에 붙어 있을 때만 쓴다. 남겨 두면 이름표까지 가운데로 간다. */
+    place-items: normal;
+    height: auto;
+    padding: calc(var(--nav-height) + 4rem) var(--page-gutter) 5rem;
+    overflow: visible;
+    --card-w: min(52rem, 84vw);
+  }
+
+  .intro__label {
+    position: static;
+    margin-bottom: 2rem;
+  }
+
+  .intro__label--about,
+  .intro__wallet-back,
+  .intro__scroll {
+    display: none;
+  }
+
+  .intro__set {
+    display: grid;
+    gap: 2rem;
+    justify-items: center;
+    width: auto;
+    height: auto;
+    perspective: none;
+  }
+
+  .intro__pocket {
+    position: relative;
+    inset: auto;
+    width: min(100%, calc(var(--card-w) + 2.6rem));
+    padding: 3rem 0;
+    transform: none;
+  }
+
+  .intro__card {
+    position: static;
+    display: grid;
+    gap: 2rem;
+    height: auto;
+    transform: none;
+  }
+
+  .intro__face {
+    position: relative;
+    inset: auto;
+    min-height: var(--card-h);
+  }
+
+  .intro__face--back {
+    transform: none;
+  }
 }
