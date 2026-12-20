@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { careerSummary } from './careerSummary';
 
 export function AboutSection() {
   return (
@@ -60,6 +61,26 @@ export function AboutSection() {
            viewport={{ once: true }}
            transition={{ duration: 0.7, delay: 0.3 }}
         >
+           {/* Experience — 어느 회사에서 무슨 일을 하는지. 문장은 careerSummary.ts에 둔다. */}
+           <div className="about-experience" style={{ marginBottom: '3.5rem' }}>
+             <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', marginBottom: '2rem' }}>
+               <div style={{ width: '4px', height: '1.5rem', background: 'var(--accent)', borderRadius: '2px' }} />
+               <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>Experience</h3>
+             </div>
+             <div style={{ padding: '1.5rem', background: '#f9fafb', borderRadius: '16px', border: '1px solid #f1f5f9' }}>
+               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.2rem 0.9rem' }}>
+                 <p style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>{careerSummary.company}</p>
+                 <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{careerSummary.period}</span>
+               </div>
+               <p style={{ fontSize: '1.05rem', fontWeight: 600, color: '#1e293b', lineHeight: 1.6, marginTop: '0.6rem' }}>{careerSummary.summary}</p>
+               <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginTop: '1rem', paddingLeft: '1.2rem' }}>
+                 {careerSummary.points.map((point) => (
+                   <li key={point} style={{ fontSize: '1.05rem', lineHeight: 1.65, color: 'var(--text-secondary)' }}>{point}</li>
+                 ))}
+               </ul>
+             </div>
+           </div>
+
            <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', marginBottom: '2rem' }}>
              <div style={{ width: '4px', height: '1.5rem', background: 'var(--accent)', borderRadius: '2px' }} />
              <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>Education & Activities</h3>
