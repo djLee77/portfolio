@@ -13,20 +13,20 @@
   gap: 0.55rem;
   min-height: 44px;
   padding: 0 1.1rem;
-  border: 1px solid #d5dde7;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.75);
-  color: #1e293b;
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--text-primary);
   font-size: 0.95rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: border-color 0.2s, color 0.2s;
+  transition: color 0.2s, transform 0.12s;
 }
 
 .build-index a:hover {
-  border-color: #1b64da;
-  color: #1b64da;
+  color: var(--accent-ink);
+  transform: translateY(-1px);
 }
 
 .build-index a:focus-visible {
@@ -38,7 +38,7 @@
   font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #1b64da;
+  color: var(--accent-ink);
 }
 
 /* 프로젝트 목록. 넓은 화면에서는 왼쪽에 기간·역할·기술, 오른쪽에 내용을 둔다. */
@@ -48,7 +48,7 @@
 
 .build-item {
   padding: clamp(2.5rem, 5vw, 4rem) 0;
-  border-top: 1px solid #e5e8eb;
+  border-top: 1px solid var(--line);
 }
 
 .build-item__main {
@@ -90,7 +90,7 @@
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.6;
-  color: #1e293b;
+  color: var(--text-primary);
   margin-top: 1.1rem;
 }
 
@@ -105,8 +105,8 @@
 .build-item__tech li {
   padding: 0.3rem 0.85rem;
   border-radius: 30px;
-  background: #e2e8f0;
-  color: #475569;
+  background: #e9edfb;
+  color: #39436a;
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -147,7 +147,7 @@
 .build-item__achievements li {
   font-size: 1.05rem;
   line-height: 1.7;
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 /* 데모는 글 아래에서 두 칸 너비를 모두 써서 넓게 보여 준다.
@@ -156,9 +156,19 @@
   max-width: 66rem;
   margin-top: clamp(1.5rem, 3vw, 2.5rem);
   padding: clamp(1rem, 2.5vw, 1.75rem);
-  border: 1px solid #dce6f5;
-  border-radius: 20px;
-  background: #fff;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .build-index a {
+    transition: none;
+  }
+
+  .build-index a:hover {
+    transform: none;
+  }
 }
 
 @media (max-width: 900px) {

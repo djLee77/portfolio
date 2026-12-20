@@ -9,7 +9,7 @@ export function AboutSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.6 }}
-        style={{ fontSize: '0.95rem', letterSpacing: '0.3em', color: 'var(--accent)', textTransform: 'uppercase', fontWeight: 800, marginBottom: '1.2rem' }}
+        style={{ fontSize: '0.95rem', letterSpacing: '0.3em', color: 'var(--accent-ink)', textTransform: 'uppercase', fontWeight: 800, marginBottom: '1.2rem' }}
       >
         02 — About
       </motion.p>
@@ -67,12 +67,12 @@ export function AboutSection() {
                <div style={{ width: '4px', height: '1.5rem', background: 'var(--accent)', borderRadius: '2px' }} />
                <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>Experience</h3>
              </div>
-             <div style={{ padding: '1.5rem', background: '#f9fafb', borderRadius: '16px', border: '1px solid #f1f5f9' }}>
+             <div style={{ padding: '1.5rem', background: 'var(--surface)', borderRadius: '22px', boxShadow: 'var(--shadow-card)' }}>
                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.2rem 0.9rem' }}>
                  <p style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>{careerSummary.company}</p>
-                 <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{careerSummary.period}</span>
+                 <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent-ink)', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{careerSummary.period}</span>
                </div>
-               <p style={{ fontSize: '1.05rem', fontWeight: 600, color: '#1e293b', lineHeight: 1.6, marginTop: '0.6rem' }}>{careerSummary.summary}</p>
+               <p style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.6, marginTop: '0.6rem' }}>{careerSummary.summary}</p>
                <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginTop: '1rem', paddingLeft: '1.2rem' }}>
                  {careerSummary.points.map((point) => (
                    <li key={point} style={{ fontSize: '1.05rem', lineHeight: 1.65, color: 'var(--text-secondary)' }}>{point}</li>
@@ -87,21 +87,21 @@ export function AboutSection() {
            </div>
            
            {/* Edu Item — 같은 학교에서 받은 두 학위를 최근 순으로 적는다 */}
-           <div style={{ marginBottom: '3rem', padding: '1.5rem', background: '#f9fafb', borderRadius: '16px', border: '1px solid #f1f5f9' }}>
+           <div style={{ marginBottom: '3rem', padding: '1.5rem', background: 'var(--surface)', borderRadius: '22px', boxShadow: 'var(--shadow-card)' }}>
              <p style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.9rem', letterSpacing: '-0.02em' }}>인하공업전문대학</p>
              {[
                { date: '2024.02 졸업', degree: '컴퓨터정보공학과 전공심화과정 학사' },
                { date: '2022.02 졸업', degree: '컴퓨터정보공학과 전문학사' },
              ].map(({ date, degree }) => (
                <div key={date} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0.2rem 0.9rem', marginTop: '0.5rem' }}>
-                 <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{date}</span>
+                 <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent-ink)', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{date}</span>
                  <span style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', fontWeight: 500 }}>{degree}</span>
                </div>
              ))}
            </div>
 
            {/* Activity Item 1 */}
-           <div style={{ position: 'relative', paddingLeft: '1.5rem', borderLeft: '2px solid #f1f5f9', marginBottom: '2.5rem' }}>
+           <div style={{ position: 'relative', paddingLeft: '1.5rem', borderLeft: '2px solid var(--line)', marginBottom: '2.5rem' }}>
              <div style={{ position: 'absolute', left: '-5px', top: '6px', width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent)' }} />
              <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>2025.12</p>
              <p style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.4rem', letterSpacing: '-0.02em' }}>GDG Incheon DevFest 2025</p>
@@ -109,7 +109,7 @@ export function AboutSection() {
            </div>
            
            {/* Activity Item 2 */}
-           <div style={{ position: 'relative', paddingLeft: '1.5rem', borderLeft: '2px solid #f1f5f9', marginBottom: '2.5rem' }}>
+           <div style={{ position: 'relative', paddingLeft: '1.5rem', borderLeft: '2px solid var(--line)', marginBottom: '2.5rem' }}>
              <div style={{ position: 'absolute', left: '-5px', top: '6px', width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent)' }} />
              <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>2023-2024</p>
              <p style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.4rem', letterSpacing: '-0.02em' }}>교내 코딩테스트 동아리 창설 및 운영</p>
@@ -117,7 +117,7 @@ export function AboutSection() {
            </div>
            
            {/* Activity Item 3 */}
-           <div style={{ position: 'relative', paddingLeft: '1.5rem', borderLeft: '2px solid #f1f5f9' }}>
+           <div style={{ position: 'relative', paddingLeft: '1.5rem', borderLeft: '2px solid var(--line)' }}>
              <div style={{ position: 'absolute', left: '-5px', top: '6px', width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent)' }} />
              <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>2022-2024</p>
              <p style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.4rem', letterSpacing: '-0.02em' }}>Baekjoon Online Judge</p>

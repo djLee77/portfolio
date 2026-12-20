@@ -13,6 +13,9 @@ const lines = [
 // 인사말로 바뀔 때 글자 덩어리가 오른쪽으로 비켜서는 거리 (캐릭터가 나올 자리)
 const GREETING_SHIFT = '15vw';
 
+const skills = ['TypeScript', 'React', 'Zustand', 'Tailwind CSS', 'Node.js', 'Java Spring', 'C#', 'MS SQL', 'CI/CD Pipeline'];
+const skillDots = ['var(--accent)', 'var(--coral)', '#5fcfae', 'var(--apricot)', '#a48cf0'];
+
 // ── 도미노 좌우(Y축) 첫 번째 상태(철학) Variants ──────────────────────────
 const introLetter: Variants = {
   hidden: { opacity: 0, rotateY: -90, x: -10 },
@@ -128,7 +131,7 @@ export function ThinkSection() {
           style={{
             fontSize: '0.95rem',
             letterSpacing: '0.3em',
-            color: 'var(--accent)',
+            color: 'var(--accent-ink)',
             textTransform: 'uppercase',
             fontWeight: 800,
             display: 'block',
@@ -183,7 +186,7 @@ export function ThinkSection() {
                 objectFit: 'contain',
                 objectPosition: 'bottom right',
                 transformOrigin: 'bottom right',
-                filter: 'drop-shadow(-15px 15px 25px rgba(0,0,0,0.18))',
+                filter: 'drop-shadow(-12px 14px 22px rgba(40, 52, 120, 0.2))',
               }}
             />
           </div>
@@ -294,7 +297,7 @@ export function ThinkSection() {
                 style={{
                   fontSize: 'clamp(1.6rem, min(5vw, 8.3vh), 5rem)',
                   ...baseType,
-                  color: 'var(--accent)',
+                  color: 'var(--accent-ink)',
                   letterSpacing: '-0.03em',
                   marginTop: 'clamp(1rem, 3vh, 2rem)',
                 }}
@@ -321,48 +324,31 @@ export function ThinkSection() {
                   pointerEvents: isFlipped ? 'auto' : 'none',
                 }}
               >
-                {[
-                  { name: 'TypeScript', color: '#3178C6' },
-                  { name: 'React', color: '#61DAFB' },
-                  { name: 'Zustand', color: '#4A3629' },
-                  { name: 'Tailwind CSS', color: '#06B6D4' },
-                  { name: 'Node.js', color: '#339933' },
-                  { name: 'Java Spring', color: '#6DB33F' },
-                  { name: 'C#', color: '#9B4F96' },
-                  { name: 'MS SQL', color: '#CC292B' },
-                  { name: 'CI/CD Pipeline', color: '#ea580c' }
-                ].map((skill, idx) => (
+                {skills.map((name, idx) => (
                   <motion.span
-                    key={skill.name}
+                    key={name}
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: isFlipped ? 1 : 0, scale: isFlipped ? 1 : 0.9 }}
                     transition={{ delay: 1.1 + idx * 0.04, type: 'spring', stiffness: 200, damping: 15 }}
-                    whileHover={{ 
-                      scale: 1.05, 
-                      y: -3, 
-                      backgroundColor: 'rgba(255,255,255,1)',
-                      boxShadow: `0 8px 20px ${skill.color}25`
-                    }}
+                    whileHover={{ scale: 1.05, y: -3 }}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.6em',
                       padding: '0.55em 1.25em',
                       borderRadius: '50px',
-                      backgroundColor: 'rgba(255, 255, 255, 0.7)',
-                      backdropFilter: 'blur(12px)',
-                      color: '#334155',
+                      backgroundColor: 'var(--surface)',
+                      color: 'var(--text-primary)',
                       fontSize: '1em',
                       fontWeight: 600,
                       fontFamily: 'Space Grotesk, sans-serif',
-                      boxShadow: `0 4px 12px ${skill.color}10, 0 1px 2px rgba(0,0,0,0.02)`,
+                      boxShadow: 'var(--shadow-raised)',
                       cursor: 'default',
-                      border: `1px solid ${skill.color}25`,
-                      transition: 'background-color 0.3s ease, box-shadow 0.3s ease'
                     }}
                   >
-                    <span style={{ color: skill.color, fontSize: '0.75em' }}>●</span>
-                    {skill.name}
+                    {/* 점은 장식이다. 기술마다 고유색을 쓰는 대신 테마의 다섯 색을 차례로 돌려 쓴다. */}
+                    <span aria-hidden="true" style={{ color: skillDots[idx % skillDots.length], fontSize: '0.75em' }}>●</span>
+                    {name}
                   </motion.span>
                 ))}
               </motion.div>

@@ -1,12 +1,43 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&display=swap');
 
+/* 사이트 전체가 함께 쓰는 값. 색이나 그림자를 바꿀 때는 여기만 고친다. */
 :root {
-  --bg-color: #ffffff;
-  --text-primary: #191f28;        /* Toss Black */
-  --text-secondary: #4e5968;      /* Toss Grey */
-  --accent: #3182f6;              /* Toss Blue */
-  --accent-soft: rgba(49, 130, 246, 0.08);
-  --accent-border: rgba(49, 130, 246, 0.18);
+  /* 바탕과 면 */
+  --bg-color: #f6f7fc;
+  --surface: #ffffff;
+  --surface-soft: #eef1fb;
+  --line: #e1e6f4;
+
+  /* 글자 */
+  --text-primary: #1d2233;
+  --text-secondary: #4b5368;
+  --text-muted: #5a6379;
+
+  /* 강조색. 면에는 --accent를, 글자에는 바탕과 대비가 더 큰 --accent-ink를 쓴다. */
+  --accent: #4b67f0;
+  --accent-ink: #3550d8;
+  --accent-deep: #3149c2;
+  --accent-soft: rgba(75, 103, 240, 0.1);
+  --accent-border: rgba(75, 103, 240, 0.22);
+
+  /* 보조색 */
+  --coral: #ff8a6b;
+  --mint: #aee6d4;
+  --apricot: #ffc078;
+  --lavender: #d9cffa;
+  --positive: #16816b;
+  --negative: #c7362f;
+
+  /* 모양 */
+  --radius-card: 26px;
+  --radius-control: 14px;
+  --shadow-card: 0 30px 60px -34px rgba(40, 52, 120, 0.5), 0 2px 8px rgba(40, 52, 120, 0.06);
+  --shadow-raised: 0 8px 16px -10px rgba(53, 80, 216, 0.5), inset 0 -2px 0 rgba(29, 34, 51, 0.06);
+  --shadow-button: 0 4px 0 #d5dbee, 0 10px 16px -10px rgba(40, 52, 120, 0.4);
+  --shadow-button-pressed: 0 1px 0 #d5dbee, 0 4px 8px -6px rgba(40, 52, 120, 0.4);
+  --shadow-button-primary: 0 5px 0 var(--accent-deep), 0 16px 22px -12px rgba(75, 103, 240, 0.9);
+  --shadow-button-primary-pressed: 0 1px 0 var(--accent-deep), 0 6px 10px -8px rgba(75, 103, 240, 0.9);
+
   /* 화면 위에 고정된 내비게이션 바의 높이 */
   --nav-height: 3.5rem;
 }
@@ -63,6 +94,48 @@ h3 {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.07);
 }
 
+/* 흰 면이 바탕에서 떠 보이는 카드 */
+.soft-card {
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+/* 눌리는 버튼. 아래로 두께가 보이고, 누르면 그만큼 내려앉는다. */
+.press {
+  box-shadow: var(--shadow-button);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.press:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.press:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: var(--shadow-button-pressed);
+}
+
+.press--primary {
+  box-shadow: var(--shadow-button-primary);
+}
+
+.press--primary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: var(--shadow-button-primary-pressed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press {
+    transition: none;
+  }
+
+  .press:hover:not(:disabled),
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+}
+
 /* 글로벌 배경 모듈을 투과시키기 위한 투명 섹션 강제 부여 */
 section {
   background: transparent !important;
@@ -78,10 +151,10 @@ section {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c3cbe6;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #9aa5cc;
 }

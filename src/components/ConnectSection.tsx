@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Github, BookOpen, Mail, Send, CheckCircle, XCircle } from 'lucide-react';
 import emailjs from '@emailjs/browser';
+import './ConnectSection.css';
 
 export function ConnectSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -67,8 +68,10 @@ export function ConnectSection() {
       });
   };
 
-  const textColor = '#1e293b';
-  const subColor  = 'rgba(30,41,59,0.55)';
+  const textColor = 'var(--text-primary)';
+  const subColor  = 'var(--text-secondary)';
+  // 전송 버튼의 색과 그림자는 이 상태를 보고 ConnectSection.css가 정한다.
+  const buttonStatus = isSubmitting ? 'sending' : submitStatus;
 
   return (
     <motion.section
@@ -89,39 +92,6 @@ export function ConnectSection() {
         background: 'transparent',
       }}
     >
-      <style>{`
-        .contact-input {
-          width: 100%;
-          padding: 1.1rem 1.4rem;
-          background: #f8fafc;
-          border: 2px solid transparent;
-          border-radius: 14px;
-          color: #0f172a;
-          font-size: 1rem;
-          font-weight: 600;
-          font-family: inherit;
-          outline: none;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .contact-input::placeholder {
-          color: #94a3b8;
-          font-weight: 500;
-        }
-        .contact-input:focus {
-          background: #ffffff;
-          border-color: #3182f6;
-          box-shadow: 0 4px 20px rgba(49, 130, 246, 0.15);
-        }
-        .contact-label {
-          font-size: 0.8rem;
-          font-weight: 800;
-          color: #475569;
-          margin-bottom: 0.6rem;
-          display: inline-block;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-        }
-      `}</style>
       
       <div style={{ maxWidth: '800px', margin: '0 auto', width: '100%', padding: '0 6vw', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
         
@@ -131,7 +101,7 @@ export function ConnectSection() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
           viewport={{ once: false }}
-          style={{ fontSize: '0.95rem', letterSpacing: '0.3em', color: subColor, textTransform: 'uppercase', fontWeight: 800, marginBottom: '1.5rem' }}
+          style={{ fontSize: '0.95rem', letterSpacing: '0.3em', color: 'var(--accent-ink)', textTransform: 'uppercase', fontWeight: 800, marginBottom: '1.5rem' }}
         >
           05 — Connect
         </motion.p>
@@ -165,30 +135,14 @@ export function ConnectSection() {
           style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '4rem' }}
         >
           {[
-            { icon: Github,   label: 'GitHub',  href: 'https://github.com/djLee77', color: '#1e293b' },
-            { icon: BookOpen, label: 'Blog',    href: 'https://dnd0707.tistory.com', color: '#f97316' },
-            { icon: Mail,     label: 'Email',   href: 'mailto:dkdnl232@gmail.com', color: '#3182f6' },
-          ].map(({ icon: Icon, label, href, color }) => (
-            <motion.a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ y: -4, boxShadow: '0 15px 35px rgba(0,0,0,0.06)' }}
-              whileTap={{ scale: 0.96 }}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', padding: '1rem 1.8rem', borderRadius: '16px', border: '1px solid rgba(0,0,0,0.04)', background: '#ffffff', color: '#334155', textDecoration: 'none', fontSize: '1.05rem', fontWeight: 700, cursor: 'pointer', transition: 'color 0.2s ease, border-color 0.2s ease' }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = color;
-                e.currentTarget.style.borderColor = `${color}33`;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = '#334155';
-                e.currentTarget.style.borderColor = 'rgba(0,0,0,0.04)';
-              }}
-            >
-              <Icon size={20} strokeWidth={2.5} />
+            { icon: Github,   label: 'GitHub',  href: 'https://github.com/djLee77' },
+            { icon: BookOpen, label: 'Blog',    href: 'https://dnd0707.tistory.com' },
+            { icon: Mail,     label: 'Email',   href: 'mailto:dkdnl232@gmail.com' },
+          ].map(({ icon: Icon, label, href }) => (
+            <a key={label} className="connect-link press" href={href} target="_blank" rel="noopener noreferrer">
+              <Icon size={20} strokeWidth={2.5} aria-hidden="true" />
               {label}
-            </motion.a>
+            </a>
           ))}
         </motion.div>
 
@@ -205,11 +159,11 @@ export function ConnectSection() {
             display: 'flex',
             flexDirection: 'column',
             gap: '2.5rem',
-            background: '#ffffff',
+            background: 'var(--surface)',
             // 좁은 화면에서는 안쪽 여백을 줄여 입력칸 폭을 확보한다 (375px에서 4rem이면 입력칸이 198px뿐이었다)
             padding: 'clamp(1.5rem, 6vw, 4rem)',
             borderRadius: '32px',
-            boxShadow: '0 30px 80px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.03)',
+            boxShadow: 'var(--shadow-card)',
             textAlign: 'left'
           }}
         >
@@ -234,35 +188,11 @@ export function ConnectSection() {
             <textarea name="message" value={formData.message} onChange={handleChange} placeholder="프로젝트나 협업 제안, 커피챗 등 자유로운 내용을 남겨주세요." rows={5} className="contact-input" style={{ resize: 'vertical', minHeight: '120px' }} />
           </div>
 
-          <motion.button
+          <button
             type="submit"
+            className="connect-submit press press--primary"
+            data-status={buttonStatus}
             disabled={isSubmitting || submitStatus === 'success'}
-            whileHover={!isSubmitting && submitStatus !== 'success' ? { y: -4, boxShadow: '0 20px 40px -10px rgba(49, 130, 246, 0.5)' } : {}}
-            whileTap={!isSubmitting && submitStatus !== 'success' ? { scale: 0.97 } : {}}
-            style={{
-              width: '100%',
-              padding: '1.3rem',
-              background: submitStatus === 'success' 
-                ? '#10b981' // Green
-                : submitStatus === 'error'
-                ? '#ef4444' // Red
-                : 'linear-gradient(135deg, #3182f6 0%, #2563eb 100%)',
-              border: 'none',
-              borderRadius: '14px',
-              color: '#ffffff',
-              fontSize: '1.05rem',
-              fontWeight: 800,
-              cursor: isSubmitting || submitStatus === 'success' ? 'not-allowed' : 'pointer',
-              opacity: isSubmitting ? 0.7 : 1,
-              marginTop: '1rem',
-              letterSpacing: '0.05em',
-              whiteSpace: 'nowrap',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.6rem',
-              transition: 'all 0.3s ease'
-            }}
           >
             {isSubmitting ? (
               '전송 중...'
@@ -273,7 +203,7 @@ export function ConnectSection() {
             ) : (
               <>SEND MESSAGE <Send size={20} strokeWidth={2.5} /></>
             )}
-          </motion.button>
+          </button>
         </motion.form>
         
       </div>
@@ -284,7 +214,7 @@ export function ConnectSection() {
           bottom: '2rem',
           right: '6vw',
           fontSize: '0.75rem',
-          color: 'rgba(30,41,59,0.4)',
+          color: 'var(--text-muted)',
           letterSpacing: '0.1em',
         }}
       >

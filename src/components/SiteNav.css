@@ -14,10 +14,10 @@
 
 /* 첫 화면을 벗어나면 뒤의 내용과 구분되도록 반투명 배경을 깐다. */
 .site-nav[data-scrolled='true'] {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(246, 247, 252, 0.82);
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
   backdrop-filter: saturate(1.4) blur(14px);
-  border-bottom-color: rgba(15, 23, 42, 0.07);
+  border-bottom-color: rgba(53, 80, 216, 0.1);
 }
 
 .site-nav__brand {
@@ -71,7 +71,7 @@
 
 /* 지금 보고 있는 섹션 */
 .site-nav__link[aria-current] {
-  color: #1b64da;
+  color: var(--accent-ink);
 }
 
 .site-nav__link::after {
