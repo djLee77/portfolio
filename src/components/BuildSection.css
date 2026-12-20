@@ -4,7 +4,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, min(40vw, 500px));
   align-items: center;
   column-gap: clamp(1.5rem, 4vw, 4rem);
-  padding: 7rem 6vw 5rem;
+  padding: 7rem var(--page-gutter) 5rem;
 }
 
 .build-head__index {
@@ -56,7 +56,7 @@
 
 /* 프로젝트 목록. 넓은 화면에서는 왼쪽에 기간·역할·기술, 오른쪽에 내용을 둔다. */
 .build-list {
-  padding: 0 6vw 6rem;
+  padding: 0 var(--page-gutter) 6rem;
 }
 
 .build-item {

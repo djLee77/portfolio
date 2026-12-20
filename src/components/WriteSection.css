@@ -1,7 +1,7 @@
 /* 블로그 글 목록 섹션. 제목은 Build 섹션과 같은 크기를 쓴다. */
 .write-section {
   position: relative;
-  padding: 7rem 6vw;
+  padding: 7rem var(--page-gutter);
 }
 
 .write-section__label {
@@ -104,7 +104,7 @@
 /* 좁은 화면에서는 날짜를 제목 위로 올린다. */
 @media (max-width: 700px) {
   .write-section {
-    padding: 5rem 6vw;
+    padding: 5rem var(--page-gutter);
   }
 
   .write-post {

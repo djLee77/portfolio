@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: space-between;
   height: var(--nav-height);
-  padding: 0 6vw;
+  padding: 0 var(--page-gutter);
   border-bottom: 1px solid transparent;
   transition: background-color 0.25s, border-color 0.25s;
 }

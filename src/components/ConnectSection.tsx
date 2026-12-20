@@ -212,7 +212,7 @@ export function ConnectSection() {
         style={{
           position: 'absolute',
           bottom: '2rem',
-          right: '6vw',
+          right: 'var(--page-gutter)',
           fontSize: '0.75rem',
           color: 'var(--text-muted)',
           letterSpacing: '0.1em',

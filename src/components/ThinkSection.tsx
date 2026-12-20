@@ -365,7 +365,7 @@ export function ThinkSection() {
           style={{
             position: 'absolute',
             bottom: '2.5rem',
-            right: '6vw',
+            right: 'var(--page-gutter)',
             display: 'flex',
             alignItems: 'center',
             gap: '0.6rem',

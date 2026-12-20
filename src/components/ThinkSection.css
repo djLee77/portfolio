@@ -9,5 +9,5 @@
 .think-hero__inner {
   flex: 1;
   /* 위쪽은 화면 가장자리와의 간격, 아래쪽은 SCROLL 표시가 놓일 자리다. */
-  padding: clamp(3rem, 8vh, 6rem) 6vw clamp(4.5rem, 10vh, 7rem);
+  padding: clamp(3rem, 8vh, 6rem) var(--page-gutter) clamp(4.5rem, 10vh, 7rem);
 }
