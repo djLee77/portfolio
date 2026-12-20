@@ -23,7 +23,8 @@ export function AboutSection() {
         About Me
       </motion.h2>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '5rem' }}>
+      {/* 칸의 최소 폭은 320px이지만, 화면이 그보다 좁으면 화면 폭에 맞춘다. 그러지 않으면 글의 오른쪽이 잘린다. */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '5rem' }}>
         
         {/* Intro */}
         <motion.div
