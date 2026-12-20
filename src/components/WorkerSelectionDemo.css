@@ -1,15 +1,21 @@
-/* 작업자 선정 데모. 색은 이 블록 안에서만 쓴다. */
+/* 작업자 선정 데모. 색은 이 블록 안에서만 쓰고, 사이트 공통 값(index.css)에서 가져온다. */
 .worker-demo {
-  --wk-bg: #fff;
-  --wk-fg: #243247;
-  --wk-muted: #596b81;
-  --wk-lane: #eef2f7;
-  --wk-grid: #d6dfea;
-  --wk-busy: #c5cfdc;
-  --wk-job-1: #1b64da;
-  --wk-job-2: #6a54b8;
-  --wk-ok: #16816b;
-  --wk-warn: #b5681c;
+  --wk-bg: var(--surface);
+  --wk-fg: var(--text-primary);
+  --wk-muted: var(--text-muted);
+  --wk-grid: #d5dcf2;
+  --wk-busy: #cdd4e8;
+  /* 작업별 색. 면에는 앞의 색을, 글자에는 대비가 더 큰 -ink를 쓴다. */
+  --wk-job-1: #4b67f0;
+  --wk-job-1-ink: #3550d8;
+  --wk-job-2: #7c55de;
+  --wk-job-2-ink: #6a45cc;
+  --wk-ok: #11775f;
+  --wk-warn: #b8431f;
+  --wk-free: #7fdcc0;
+  --wk-clash: #ff8a6b;
+  /* 장면 위에 놓인 글자의 테두리. 장면 바탕과 같은 색이어야 글자 뒤의 선이 가려진다. */
+  --wk-halo: #f1f4fe;
   color: var(--wk-fg);
   width: 100%;
   max-width: 1000px;
@@ -23,29 +29,28 @@
 .worker-demo__heading h4 { font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 700; line-height: 1.5; margin: 0 0 .35rem; }
 .worker-demo__heading p { color: var(--wk-muted); font-size: .875rem; line-height: 1.6; }
 
-.worker-demo__controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1.2rem; }
-.worker-demo__controls button { min-height: 44px; padding: .65rem 1rem; border: 1px solid var(--wk-grid); border-radius: 10px; background: #fff; color: var(--wk-fg); font: inherit; font-weight: 600; cursor: pointer; }
-.worker-demo__controls .worker-demo__play { min-width: 6.5rem; background: var(--wk-job-1); color: #fff; border-color: var(--wk-job-1); }
-.worker-demo__controls button:hover:not(:disabled) { filter: brightness(.96); }
+.worker-demo__controls { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1.2rem; }
+.worker-demo__controls button { min-height: 44px; padding: .65rem 1.1rem; border: 0; border-radius: var(--radius-control); background: var(--wk-bg); color: var(--wk-fg); font: inherit; font-weight: 700; cursor: pointer; }
+.worker-demo__controls .worker-demo__play { min-width: 6.5rem; background: var(--accent); color: #fff; }
 .worker-demo__controls button:disabled { opacity: .45; cursor: default; }
-.worker-demo button:focus-visible, .worker-demo__switch input:focus-visible { outline: 3px solid var(--wk-job-1); outline-offset: 3px; }
+.worker-demo button:focus-visible, .worker-demo__switch input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 /* 결말을 바꾸는 스위치 */
 .worker-demo__switch { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 .3rem; font-weight: 600; cursor: pointer; }
-.worker-demo__switch input { appearance: none; flex-shrink: 0; position: relative; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: #8494a8; cursor: pointer; transition: background-color .2s; }
-.worker-demo__switch input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; }
-.worker-demo__switch input:checked { background: var(--wk-job-1); }
+.worker-demo__switch input { appearance: none; flex-shrink: 0; position: relative; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: #8790ab; box-shadow: inset 0 2px 4px rgba(20, 30, 90, .3); cursor: pointer; transition: background-color .2s; }
+.worker-demo__switch input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(20, 30, 90, .35); transition: transform .2s; }
+.worker-demo__switch input:checked { background: var(--accent); }
 .worker-demo__switch input:checked::before { transform: translateX(16px); }
 
-.worker-demo__stages { display: flex; flex-wrap: wrap; list-style: none; gap: 0 .9rem; margin: .8rem 0 .2rem; padding: 0; counter-reset: worker-stage; }
+.worker-demo__stages { display: flex; flex-wrap: wrap; list-style: none; gap: 0 .9rem; margin: .9rem 0 .2rem; padding: 0; counter-reset: worker-stage; }
 .worker-demo__stages li { counter-increment: worker-stage; }
 .worker-demo__stages button { min-height: 40px; padding: .3rem 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--wk-muted); font: inherit; font-size: .875rem; cursor: pointer; }
 .worker-demo__stages button::before { content: counter(worker-stage) '. '; }
 .worker-demo__stages button:hover { color: var(--wk-fg); }
-.worker-demo__stages [aria-current=step] { color: #1857c0; border-bottom-color: var(--wk-job-1); font-weight: 700; }
+.worker-demo__stages [aria-current=step] { color: var(--accent-ink); border-bottom-color: var(--accent); font-weight: 700; }
 
 /* 지금 문구와, 자리만 잡는 나머지 문구들을 같은 칸에 겹쳐 둔다. 칸의 높이는 가장 긴 문구에 맞춰진다. */
-.worker-demo__caption { display: grid; margin: .6rem 0 1rem; padding: .8rem 1rem; border-radius: 12px; background: #f1f6fd; font-size: .875rem; line-height: 1.6; }
+.worker-demo__caption { display: grid; margin: .6rem 0 1rem; padding: .8rem 1rem; border-radius: var(--radius-control); background: var(--surface-soft); font-size: .875rem; line-height: 1.6; }
 .worker-demo__caption > *, .worker-demo__sizer > * { grid-area: 1 / 1; min-width: 0; }
 .worker-demo__sizer { display: grid; visibility: hidden; }
 
@@ -53,15 +58,17 @@
   display: block;
   width: 100%;
   overflow: visible;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f4f6ff, #eef2fd);
   /* 장면의 높이는 스크립트가 폭을 잰 뒤 다시 정한다. 그 전에 브라우저가 스크롤 위치를 잡아도(주소의 #, 새로고침)
      어긋나지 않도록 같은 값을 미리 적어 둔다. workerSelectionLayout.ts와 맞는지는 테스트가 확인한다. */
-  height: 518px;
+  height: 521px;
 }
-@container (min-width: 620px) {
-  .worker-demo__scene { height: 428px; }
+@container (min-width: 760px) {
+  .worker-demo__scene { height: 483px; }
 }
-@container (max-width: 275px) {
-  .worker-demo__scene { height: 546px; }
+@container (max-width: 273px) {
+  .worker-demo__scene { height: 549px; }
 }
 .worker-demo__scene text { fill: var(--wk-fg); font-family: inherit; font-weight: 500; font-size: 14px; }
 .worker-demo__scene .wk-s { font-size: 12px; }
@@ -70,12 +77,59 @@
 .worker-demo__scene .wk-num { font-variant-numeric: tabular-nums; }
 .worker-demo__scene .wk-muted { fill: var(--wk-muted); }
 .worker-demo__scene .wk-ok { fill: var(--wk-ok); }
-.worker-demo__scene .wk-warn { fill: #9a5510; }
-.worker-demo__scene .wk-job1 { fill: var(--wk-job-1); }
-.worker-demo__scene .wk-job2 { fill: var(--wk-job-2); }
+.worker-demo__scene .wk-warn { fill: var(--wk-warn); }
+.worker-demo__scene .wk-job1 { fill: var(--wk-job-1-ink); }
+.worker-demo__scene .wk-job2 { fill: var(--wk-job-2-ink); }
 .worker-demo__scene .wk-on { fill: #fff; }
+/* 입체 장면 위에 놓인 글자는 바탕색 테두리를 둘러, 뒤에 선이나 면이 지나가도 읽히게 한다. */
+.worker-demo__scene .wk-halo { paint-order: stroke; stroke: var(--wk-halo); stroke-width: 3px; stroke-linejoin: round; }
 
-.worker-demo__disclosure { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid #e5eaf1; color: var(--wk-muted); font-size: .8125rem; line-height: 1.7; }
+/* ---------- 입체 장면 ----------
+   상자는 윗면(--t), 왼쪽 앞면(--l), 오른쪽 앞면(--r) 세 면으로 그린다. 면과 같은 색의 굵은 선으로 모서리를 둥글린다. */
+.worker-demo__scene .wk-solid polygon { stroke-width: 2; stroke-linejoin: round; }
+.worker-demo__scene .wk-top { fill: var(--t); stroke: var(--t); }
+.worker-demo__scene .wk-left { fill: var(--l); stroke: var(--l); }
+.worker-demo__scene .wk-right { fill: var(--r); stroke: var(--r); }
+.worker-demo__scene .wk-floor { --t: #e9edfb; --l: #dbe1f5; --r: #cfd6ef; }
+.worker-demo__scene .wk-lane { --t: #ffffff; --l: #e3e8f8; --r: #d5dcf2; }
+.worker-demo__scene .wk-busy { --t: #cdd4e8; --l: #b6bfda; --r: #a6b0cf; }
+.worker-demo__scene .wk-column { --t: #ffdcae; --l: #ffc078; --r: #f5a858; }
+.worker-demo__scene .wk-j1 { --job: var(--wk-job-1); }
+.worker-demo__scene .wk-j2 { --job: var(--wk-job-2); }
+.worker-demo__scene .wk-block.wk-j1, .worker-demo__scene .wk-machine.is-running.wk-j1 { --t: #7790ff; --l: #4b67f0; --r: #3a54d6; }
+.worker-demo__scene .wk-block.wk-j2, .worker-demo__scene .wk-machine.is-running.wk-j2 { --t: #b39cf7; --l: #8a63e6; --r: #7450cf; }
+/* 임시 배치: 속이 비치는 점선 상자 */
+.worker-demo__scene .wk-tentative polygon { fill: color-mix(in srgb, var(--job) 20%, transparent); stroke: var(--job); stroke-width: 1.4; stroke-dasharray: 5 4; }
+/* 설비: 작업이 들어오기 전에는 무채색이고, 들어오면 그 작업의 옅은 색, 시작하면 짙은 색, 제약에 걸리면 산호색이 된다. */
+.worker-demo__scene .wk-machine { --t: #eef1fa; --l: #dbe0f2; --r: #cdd4ea; }
+.worker-demo__scene .wk-machine.is-pending.wk-j1 { --t: #e1e7ff; --l: #bfcafc; --r: #a9b6f4; }
+.worker-demo__scene .wk-machine.is-pending.wk-j2 { --t: #ebe4ff; --l: #cfc0fa; --r: #bdabf3; }
+.worker-demo__scene .wk-machine.is-blocked { --t: #ffd9cd; --l: #ffb7a1; --r: #f7a188; }
+.worker-demo__scene .wk-machine.is-active .wk-top { stroke: var(--job); }
+.worker-demo__scene .wk-lamp { stroke: #fff; stroke-width: 1.5; }
+.worker-demo__scene .wk-lamp.is-ok { fill: #2fb08a; }
+.worker-demo__scene .wk-lamp.is-constrained { fill: #f2613f; }
+.worker-demo__scene .wk-shadow { fill: rgba(60, 72, 140, .2); }
+.worker-demo__scene .wk-groove { stroke: #e3e8f6; stroke-width: 1; }
+/* 레인 윗면에 칠하는 구간: 빈 구간과 겹친 구간 */
+.worker-demo__scene .wk-patch.wk-free { fill: var(--wk-free); }
+.worker-demo__scene .wk-patch.wk-clash { fill: var(--wk-clash); }
+/* 가용 시간을 확인하는 범위와, 그 위를 훑는 유리판 */
+.worker-demo__scene .wk-window { fill: none; stroke: var(--wk-fg); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.worker-demo__scene .wk-pane { fill: rgba(75, 103, 240, .18); stroke: var(--wk-job-1); stroke-width: 1.4; stroke-linejoin: round; }
+.worker-demo__scene .wk-fatigue { fill: #ffe2bd; }
+
+.worker-demo__legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; margin-top: .8rem; list-style: none; color: var(--wk-muted); font-size: .8125rem; }
+.worker-demo__legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.worker-demo__key { flex-shrink: 0; width: 16px; height: 12px; border-radius: 3px; }
+.worker-demo__key--busy { background: var(--wk-busy); }
+.worker-demo__key--tentative { background: color-mix(in srgb, var(--wk-job-1) 20%, transparent); border: 1.5px dashed var(--wk-job-1); }
+.worker-demo__key--confirmed { background: var(--wk-job-1); }
+.worker-demo__key--free { background: color-mix(in srgb, var(--wk-free) 55%, #fff); }
+.worker-demo__key--clash { background: color-mix(in srgb, var(--wk-clash) 60%, #fff); }
+.worker-demo__key--fatigue { background: #ffc078; }
+
+.worker-demo__disclosure { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--wk-muted); font-size: .8125rem; line-height: 1.7; }
 
 @media (prefers-reduced-motion: reduce) {
   .worker-demo__switch input, .worker-demo__switch input::before { transition: none; }

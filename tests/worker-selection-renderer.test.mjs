@@ -6,6 +6,7 @@ import ts from 'typescript';
 
 // 작업자 선정 데모의 화면 코드(src/components/workerSelectionAnimation.ts)를 가짜 DOM 위에서 돌려 본다.
 // 저절로 시작하는 시점, 스위치에 따른 결말, 움직임을 줄인 환경, 정리(cleanup)를 확인한다.
+// 장면은 입체로 그린다: 임시 배치는 레인 위에 떠 있고, 확정되면 내려앉고, 되돌리면 떠올라 사라진다.
 const loaded = new Map();
 function loadModule(name, platform) {
   if (!platform && loaded.has(name)) return loaded.get(name);
@@ -29,7 +30,7 @@ function mount({ reducedMotion = false, width = 880 } = {}) {
     removeAttribute(name) { this.attributes.delete(name); }
     replaceChildren(...nodes) { this.children = nodes; }
   }
-  const parts = Object.fromEntries(['scene', 'play', 'next', 'blocked', 'message', 'sizer', 'jobs', 'axis', 'rows', 'readout'].map(name => [name, new Element()]));
+  const parts = Object.fromEntries(['scene', 'play', 'next', 'blocked', 'message', 'sizer', 'jobs', 'axis', 'equipment', 'rows', 'labels', 'readout'].map(name => [name, new Element()]));
   parts.blocked.checked = true;
   const stages = stageIds.map(stage => Object.assign(new Element(), { dataset: { stage } }));
   const root = Object.assign(new Element(), {
@@ -81,6 +82,21 @@ const statusOf = (demo, id) => attribute(rowOf(demo, id), 'data-status');
 const fatigueOf = (demo, id) => Number(attribute(rowOf(demo, id), 'data-fatigue'));
 const blocksOf = (demo, job) => [...demo.parts.rows.innerHTML.matchAll(new RegExp(`data-block="${job}" data-role="(\\w+)" data-state="(\\w+)"`, 'g'))].map(match => `${match[1]}:${match[2]}`).sort();
 const currentStages = demo => demo.stages.filter(stage => stage.attributes.get('aria-current') === 'step').map(stage => stage.dataset.stage);
+/** 그 작업의 블록들이 레인 위에 떠 있는 높이와 불투명도 */
+const floatsOf = (demo, job) => [...demo.parts.rows.innerHTML.matchAll(new RegExp(`data-block="${job}" data-role="\\w+" data-state="\\w+" data-lift="([\\d.]+)" opacity="([\\d.]+)"`, 'g'))]
+  .map(match => ({ lift: Number(match[1]), opacity: Number(match[2]) }));
+const columnOf = (demo, id) => Number(demo.parts.rows.innerHTML.match(new RegExp(`data-column="${id}" data-height="([\\d.]+)"`))?.[1]);
+const machineOf = (demo, equipment) => {
+  const tag = demo.parts.equipment.innerHTML.match(new RegExp(`<g data-machine="${equipment}"[^>]*>`))?.[0] ?? '';
+  return { state: attribute(tag, 'data-state'), lamp: attribute(tag, 'data-lamp') };
+};
+/** 임시 배치가 가만히 떠 있을 때의 높이. Sub 단계의 첫 장면에는 Main 블록 하나만 임시로 놓여 있다. */
+const restingLift = demo => {
+  const other = mount({ reducedMotion: false, width: demo.root.clientWidth });
+  other.click(other.stage('sub'));
+  return floatsOf(other, 'J1')[0].lift;
+};
+const sceneSize = demo => { const [, , width, height] = demo.parts.scene.attributes.get('viewBox').split(' ').map(Number); return { width, height }; };
 
 test('the timetable is drawn before anything plays', () => {
   const demo = mount();
@@ -121,7 +137,7 @@ test('played to the end with the constraint on, the second job is rolled back', 
   assert.deepEqual(blocksOf(demo, 'J1'), ['main:confirmed', 'sub:confirmed', 'sub:confirmed']);
   assert.deepEqual(blocksOf(demo, 'J2'), []);
   // 점선은 임시 배치의 표시다. 확정된 뒤에는 시간표에도 구간 목록에도 남지 않는다.
-  assert.doesNotMatch(demo.parts.rows.innerHTML, /stroke-dasharray/);
+  assert.doesNotMatch(demo.parts.rows.innerHTML, /wk-tentative|wk-window|stroke-dasharray/);
   assert.doesNotMatch(demo.parts.readout.innerHTML, /stroke-dasharray/);
   assert.match(demo.parts.jobs.innerHTML, /data-job-card="J2" data-status="설비 제약 · 시작 불가"/);
   assert.doesNotMatch(demo.parts.jobs.innerHTML, /data-job-slot=/);
@@ -236,8 +252,12 @@ test('with reduced motion the play button steps through finished stages', () => 
     if (index === 0) assert.equal(demo.parts.play.textContent, '다음 단계 보기');
     if (index === 1) assert.deepEqual(['W1', 'W2', 'W3', 'W5'].map(id => statusOf(demo, id)), ['겹침', '겹침', '가능', '가능']);
     if (index === 2) assert.deepEqual(blocksOf(demo, 'J1'), ['main:tentative']);
-    // 중간 상태로 그려진 것이 없어야 한다: 훑는 선은 진행 중일 때만 나온다.
-    assert.doesNotMatch(demo.parts.rows.innerHTML, /stroke-linecap="round"/);
+    // 중간 상태로 그려진 것이 없어야 한다: 훑는 유리판은 진행 중일 때만 나오고, 블록은 떠 있거나 내려앉은 두 높이뿐이다.
+    assert.doesNotMatch(demo.parts.rows.innerHTML, /data-scan-head/);
+    for (const job of ['J1', 'J2']) for (const block of floatsOf(demo, job)) {
+      assert.equal(block.opacity, 1);
+      assert.ok(block.lift === 0 || block.lift === restingLift(demo), `lift ${block.lift}`);
+    }
   }
   assert.deepEqual(seen, [...stageIds.slice(0, 5), 'done']);
   demo.setConstraint(false);
@@ -293,22 +313,188 @@ test('cleanup stops frames, observers and controls', () => {
   assert.equal(demo.root.dataset.phase, 'candidates');
 });
 
-test('hour labels sit centred on their gridlines and inside the scene', () => {
-  for (const width of [880, 300]) {
+test('hour labels are evenly spaced, centred and inside the scene', () => {
+  for (const width of [1000, 880, 300]) {
     const demo = mount({ width });
-    const labels = [...demo.parts.axis.innerHTML.matchAll(/<text x="([\d.]+)" y="[\d.]+" text-anchor="(\w+)" class="[^"]*wk-num[^"]*">(\d\d)<\/text>/g)];
-    assert.deepEqual(labels.map(match => match[3]), ['08', '09', '10', '11', '12', '13', '14']);
-    for (const [, x, anchor, hour] of labels) {
+    const labels = [...demo.parts.axis.innerHTML.matchAll(/<text x="([\d.]+)" y="([\d.]+)" text-anchor="(\w+)" class="[^"]*wk-num[^"]*">(\d\d)<\/text>/g)];
+    assert.deepEqual(labels.map(match => match[4]), ['08', '09', '10', '11', '12', '13', '14']);
+    for (const [, x, , anchor, hour] of labels) {
       assert.equal(anchor, 'middle', `${hour} at width ${width}`);
       assert.ok(Number(x) >= 8 && Number(x) <= width - 8, `${hour} stays inside at width ${width}`);
     }
     const gaps = labels.slice(1).map((match, index) => Number(match[1]) - Number(labels[index][1]));
-    assert.ok(Math.max(...gaps) - Math.min(...gaps) < 0.01, 'labels are evenly spaced');
+    assert.ok(Math.min(...gaps) > 20 && Math.max(...gaps) - Math.min(...gaps) < 0.3, `labels are evenly spaced at width ${width}`);
+    const drops = labels.slice(1).map((match, index) => Number(match[2]) - Number(labels[index][2]));
+    assert.ok(Math.min(...drops) >= 0 && Math.max(...drops) - Math.min(...drops) < 0.3, `labels step down evenly at width ${width}`);
   }
 });
 
-test('the status column starts clear of the last hour label', () => {
+test('a tentative block floats above its lane and lands when it is confirmed', () => {
+  const held = mount();
+  held.click(held.stage('sub'));
+  assert.deepEqual(blocksOf(held, 'J1'), ['main:tentative']);
+  const [floating] = floatsOf(held, 'J1');
+  assert.ok(floating.lift > 0, 'a tentative block is held above the lane');
+  assert.equal(floating.opacity, 1);
+  assert.match(held.parts.rows.innerHTML, /wk-tentative/);
+
+  const done = mount();
+  done.show();
+  done.run(28);
+  assert.deepEqual(floatsOf(done, 'J1'), [{ lift: 0, opacity: 1 }, { lift: 0, opacity: 1 }, { lift: 0, opacity: 1 }]);
+});
+
+test('a block comes down from above as it is placed', () => {
+  const demo = mount();
+  demo.show();
+  demo.click(demo.stage('main'));
+  assert.deepEqual(floatsOf(demo, 'J1'), []);
+  // Main 블록은 이 단계가 시작되고 1.2초 뒤부터 0.9초 동안 내려온다.
+  demo.run(1.65);
+  const [falling] = floatsOf(demo, 'J1');
+  assert.ok(falling.lift > restingLift(demo), `still coming down: ${falling.lift}`);
+  assert.ok(falling.opacity > 0 && falling.opacity < 1);
+  demo.run(1);
+  assert.deepEqual(floatsOf(demo, 'J1'), [{ lift: restingLift(demo), opacity: 1 }]);
+});
+
+test('a block that is rolled back rises and fades away', () => {
+  const demo = mount();
+  demo.show();
+  demo.click(demo.stage('resolve'));
+  assert.deepEqual(floatsOf(demo, 'J2'), [{ lift: restingLift(demo), opacity: 1 }]);
+  // 두 번째 작업은 이 단계가 시작되고 2.6초 뒤부터 0.9초에 걸쳐 되돌려진다.
+  demo.run(3.05);
+  const [leaving] = floatsOf(demo, 'J2');
+  assert.ok(leaving.lift > restingLift(demo), `rising: ${leaving.lift}`);
+  assert.ok(leaving.opacity > 0 && leaving.opacity < 1, `fading: ${leaving.opacity}`);
+  assert.deepEqual(blocksOf(demo, 'J2'), ['main:tentative']);
+  demo.run(1);
+  assert.deepEqual(floatsOf(demo, 'J2'), []);
+});
+
+test('fatigue is drawn as the height of a column and grows with the hours worked', () => {
+  const demo = mount();
+  const before = Object.fromEntries(['W1', 'W2', 'W3', 'W4', 'W5'].map(id => [id, columnOf(demo, id)]));
+  // 처음 피로도는 6, 2, 3, 4, 5다.
+  assert.ok(before.W3 > 0);
+  assert.ok(Math.abs(before.W1 - before.W3 * 2) < 0.11 && Math.abs(before.W2 * 3 - before.W3 * 2) < 0.31);
+  demo.show();
+  demo.run(28);
+  // W3은 5시간, W2는 2시간 일했다. 되돌려진 W4와 뽑히지 않은 W1, W5는 그대로다.
+  assert.ok(Math.abs(columnOf(demo, 'W3') - before.W3 * 8 / 3) < 0.11);
+  assert.ok(Math.abs(columnOf(demo, 'W2') - before.W2 * 2) < 0.11);
+  for (const id of ['W1', 'W4', 'W5']) assert.equal(columnOf(demo, id), before[id]);
+});
+
+test('a pane sweeps a lane only while its window is being checked', () => {
+  const demo = mount();
+  assert.doesNotMatch(demo.parts.rows.innerHTML, /data-scan-head/);
+  demo.show();
+  // 첫 후보 W1의 스케줄은 3.0초부터 1.1초 동안 훑는다.
+  demo.run(3.5);
+  assert.match(demo.parts.rows.innerHTML, /data-scan-head="W1"/);
+  assert.match(demo.parts.rows.innerHTML, /data-scan="busy"/);
+  demo.run(24.5);
+  assert.doesNotMatch(demo.parts.rows.innerHTML, /data-scan-head|data-scan=/);
+});
+
+test('each machine shows whether its job could start', () => {
+  const demo = mount();
+  assert.deepEqual(machineOf(demo, 'E1'), { state: 'pending', lamp: 'ok' });
+  // 두 번째 작업은 아직 들어오지 않았다. 제약이 켜져 있으면 설비의 등이 처음부터 그 사실을 알린다.
+  assert.deepEqual(machineOf(demo, 'E2'), { state: 'idle', lamp: 'constrained' });
+  demo.show();
+  demo.run(28);
+  assert.deepEqual(machineOf(demo, 'E1'), { state: 'running', lamp: 'ok' });
+  assert.deepEqual(machineOf(demo, 'E2'), { state: 'blocked', lamp: 'constrained' });
+  demo.setConstraint(false);
+  assert.deepEqual(machineOf(demo, 'E2'), { state: 'pending', lamp: 'ok' });
+  demo.run(6);
+  assert.deepEqual(machineOf(demo, 'E2'), { state: 'running', lamp: 'ok' });
+});
+
+test('statuses are written beside the lanes when wide and in a list below when narrow', () => {
+  const texts = (demo, label) => [...demo.parts.labels.innerHTML.matchAll(new RegExp(`<text x="([\\d.]+)" y="([\\d.]+)" ([^>]*)>${label}</text>`, 'g'))];
+  const wide = mount({ width: 880 });
+  wide.show();
+  wide.run(28);
+  assert.doesNotMatch(wide.parts.labels.innerHTML, /data-roster/);
+  assert.equal(texts(wide, '확정').length, 2);
+  const [undone] = texts(wide, '되돌림 · 피로도 그대로');
+  assert.ok(undone, 'the rolled-back worker says so');
+  assert.doesNotMatch(undone[3], /text-anchor="end"/);
+  assert.ok(880 - Number(undone[1]) >= 140, 'the longest status has room to its right');
+
+  const narrow = mount({ width: 300 });
+  narrow.show();
+  narrow.run(28);
+  assert.equal((narrow.parts.labels.innerHTML.match(/data-roster="W\d"/g) ?? []).length, 5);
+  const [listed] = texts(narrow, '되돌림 · 피로도 그대로');
+  assert.match(listed[3], /text-anchor="end"/);
+  assert.ok(Number(listed[1]) <= 300 - 4);
+  // 좁은 구도에서도 이름은 레인 옆에 한 번, 목록에 한 번 적힌다.
+  assert.equal(texts(narrow, 'W4').length, 2);
+  assert.equal(texts(wide, 'W4').length, 1);
+});
+
+test('blocks carry their role name when wide; when narrow only the list below says it', () => {
+  const roleLabels = demo => [...demo.parts.labels.innerHTML.matchAll(/>(Main|Sub|다른 작업)<\/text>/g)].map(match => match[1]).sort();
+  const wide = mount({ width: 880 });
+  wide.click(wide.stage('sub'));
+  assert.deepEqual(roleLabels(wide), ['Main', '다른 작업', '다른 작업']);
+  const narrow = mount({ width: 300 });
+  narrow.click(narrow.stage('sub'));
+  assert.deepEqual(roleLabels(narrow), []);
+  assert.match(narrow.parts.labels.innerHTML, />Main 임시 배치<\/text>/);
+});
+
+test('a role name is written on a block only while the block rests', () => {
+  // 블록이 내려오거나 떠오르는 동안에는 글자가 다른 작업자의 이름 위를 지나가므로 적지 않는다.
+  const roleLabels = demo => [...demo.parts.labels.innerHTML.matchAll(/>(Main|Sub)<\/text>/g)].map(match => match[1]).sort();
   const demo = mount({ width: 880 });
-  const xOf = label => Number(demo.parts.axis.innerHTML.match(new RegExp(`<text x="([\\d.]+)"[^>]*>${label}</text>`))[1]);
-  assert.ok(xOf('상태') - xOf('14') >= 16, `gap is ${xOf('상태') - xOf('14')}`);
+  demo.show();
+  demo.click(demo.stage('main'));
+  demo.run(1.65);
+  assert.equal(floatsOf(demo, 'J1').length, 1, 'the block is on its way down');
+  assert.deepEqual(roleLabels(demo), []);
+  demo.run(1);
+  assert.deepEqual(roleLabels(demo), ['Main']);
+
+  demo.click(demo.stage('resolve'));
+  assert.deepEqual(roleLabels(demo), ['Main', 'Main', 'Sub', 'Sub']);
+  demo.run(3.05);
+  assert.equal(floatsOf(demo, 'J2').length, 1, 'the rolled-back block is still rising');
+  assert.deepEqual(roleLabels(demo), ['Main', 'Sub', 'Sub']);
+});
+
+test('nothing is drawn outside the scene at any moment', () => {
+  const layers = ['axis', 'equipment', 'rows', 'labels', 'readout'];
+  for (const width of [1000, 760, 759, 300, 260]) {
+    for (const constraint of [true, false]) {
+      const demo = mount({ width });
+      demo.setConstraint(constraint);
+      demo.show();
+      demo.click(demo.parts.play);
+      const { height } = sceneSize(demo);
+      for (let step = 0; step < 56; step++) {
+        demo.run(0.5);
+        const where = `width ${width} at ${step / 2}s`;
+        for (const layer of layers) {
+          const markup = demo.parts[layer].innerHTML;
+          assert.doesNotMatch(markup, /transform=/, `${layer} uses absolute coordinates`);
+          const xs = []; const ys = [];
+          for (const [, list] of markup.matchAll(/ points="([^"]*)"/g)) for (const pair of list.split(' ')) { const [x, y] = pair.split(',').map(Number); xs.push(x); ys.push(y); }
+          for (const [, x, y] of markup.matchAll(/<text x="([^"]*)" y="([^"]*)"/g)) { xs.push(Number(x)); ys.push(Number(y)); }
+          for (const [, x, y] of markup.matchAll(/<circle cx="([^"]*)" cy="([^"]*)"/g)) { xs.push(Number(x)); ys.push(Number(y)); }
+          for (const [, x1, y1, x2, y2] of markup.matchAll(/<line x1="([^"]*)" y1="([^"]*)" x2="([^"]*)" y2="([^"]*)"/g)) { xs.push(Number(x1), Number(x2)); ys.push(Number(y1), Number(y2)); }
+          for (const [, x, y, w, h] of markup.matchAll(/<rect [^>]*?x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)"/g)) { xs.push(Number(x), Number(x) + Number(w)); ys.push(Number(y), Number(y) + Number(h)); }
+          assert.ok(xs.every(Number.isFinite) && ys.every(Number.isFinite), `${layer} has only numbers, ${where}`);
+          assert.ok(Math.min(...xs, 0) >= 0 && Math.max(...xs, 0) <= width, `${layer} stays inside sideways, ${where}: ${Math.min(...xs)}..${Math.max(...xs)}`);
+          assert.ok(Math.min(...ys, 0) >= 0 && Math.max(...ys, 0) <= height, `${layer} stays inside vertically, ${where}: ${Math.min(...ys)}..${Math.max(...ys)}`);
+        }
+      }
+      assert.equal(demo.root.dataset.phase, 'done');
+    }
+  }
 });

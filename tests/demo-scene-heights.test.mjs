@@ -37,10 +37,11 @@ test('the worker demo reserves its scene height in the stylesheet', () => {
   const height = width => layout.createWorkerSceneLayout(width, model.workers.length, model.jobs.length).height;
   const declared = declaredHeights(css('WorkerSelectionDemo'), 'worker-demo', 'worker-demo__scene');
   assert.equal(declared.container, true, 'the demo is a size container');
-  assert.equal(declared.breakpoint, 620);
+  // 넓은 구도로 바뀌는 폭은 배치 코드가 정한다.
+  assert.equal(declared.breakpoint, layout.wideFrom);
   assert.equal(declared.wide, height(1000));
-  assert.equal(declared.wide, height(620));
-  assert.equal(declared.narrow, height(619));
+  assert.equal(declared.wide, height(layout.wideFrom));
+  assert.equal(declared.narrow, height(layout.wideFrom - 1));
   assert.equal(declared.narrow, height(296));
   // 아주 좁으면 구간 목록이 두 줄이 되어 장면이 더 길어진다.
   assert.equal(declared.narrow, height(declared.tightBelow));
