@@ -1,4 +1,4 @@
-/* 화면 뒤에 고정된 배경. 옅은 바탕 위에 조약돌처럼 둥근 덩어리 몇 개가 떠 있다. */
+/* 화면 뒤에 고정된 배경. 옅은 바탕 위에 입체 블록 몇 개가 떠 있다. 블록의 모양은 backdropBlocks.ts가 계산한다. */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -6,6 +6,31 @@
   overflow: hidden;
   pointer-events: none;
   background: linear-gradient(180deg, #f7f8fd 0%, #f3f5fc 100%);
+
+  /* 블록의 색: 윗면(t), 왼쪽 앞면(l), 오른쪽 앞면(r).
+     블록은 스크롤에 따라 글 밑을 지나가므로, 가장 짙은 오른쪽 면 위에서도 옅은 글자가 4.5:1을 넘도록 밝게 둔다.
+     tests/backdrop-blocks.test.mjs가 확인한다. */
+  --block-sky-t: #f1f3ff;
+  --block-sky-l: #e6ebfe;
+  --block-sky-r: #dce2fc;
+  --block-peach-t: #fff3ec;
+  --block-peach-l: #ffe7da;
+  --block-peach-r: #fedccc;
+  --block-mint-t: #ecfaf5;
+  --block-mint-l: #d5f2e7;
+  --block-mint-r: #c6ebdc;
+  --block-lavender-t: #f6f2ff;
+  --block-lavender-l: #eee8fe;
+  --block-lavender-r: #e5dffb;
+  --block-apricot-t: #fff4e3;
+  --block-apricot-l: #ffe8c8;
+  --block-apricot-r: #fcdeb6;
+}
+
+/* 블록 전체를 담는 겹. Build 섹션이 들어올 때 서서히 나타난다(ParallaxBackground.tsx). */
+.backdrop__blocks {
+  position: absolute;
+  inset: 0;
 }
 
 /* 바깥 요소는 스크롤에 따라 움직이고(ParallaxBackground.tsx), 안쪽 요소는 제자리에서 천천히 떠다닌다.
@@ -14,128 +39,144 @@
   position: absolute;
 }
 
-.backdrop__pebble {
+.backdrop__float {
+  animation: backdrop-float 9s ease-in-out infinite alternate;
+}
+
+.backdrop__block {
+  display: block;
   width: 100%;
-  height: 100%;
-  animation: backdrop-float 16s ease-in-out infinite alternate;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 26px 26px rgba(40, 52, 120, 0.16));
 }
 
-/* 글자가 덩어리 위에 놓여도 읽히도록, 가장 짙은 곳도 옅게 둔다. */
-.backdrop__drift--periwinkle {
-  top: -16vw;
-  right: -12vw;
-  width: clamp(300px, 40vw, 620px);
-  height: clamp(270px, 36vw, 560px);
+/* 상자는 세 면으로 그리고, 면과 같은 색의 굵은 선으로 모서리를 둥글린다(굵기는 backdropBlocks.ts의 blockEdge). */
+.backdrop__solid polygon {
+  stroke-width: 8;
+  stroke-linejoin: round;
 }
 
-.backdrop__drift--periwinkle .backdrop__pebble {
-  border-radius: 44% 56% 38% 62% / 52% 40% 60% 48%;
-  background: radial-gradient(circle at 30% 30%, #f3f5ff 0%, #e2e7ff 55%, #d7defc 100%);
-  box-shadow: 0 40px 80px -40px rgba(90, 110, 230, 0.35);
-  animation-delay: -5s;
+.backdrop__top { fill: var(--t); stroke: var(--t); }
+.backdrop__left { fill: var(--l); stroke: var(--l); }
+.backdrop__right { fill: var(--r); stroke: var(--r); }
+.backdrop__stop-left { stop-color: var(--l); }
+.backdrop__stop-right { stop-color: var(--r); }
+
+.backdrop__tone--sky { --t: var(--block-sky-t); --l: var(--block-sky-l); --r: var(--block-sky-r); }
+.backdrop__tone--peach { --t: var(--block-peach-t); --l: var(--block-peach-l); --r: var(--block-peach-r); }
+.backdrop__tone--mint { --t: var(--block-mint-t); --l: var(--block-mint-l); --r: var(--block-mint-r); }
+.backdrop__tone--lavender { --t: var(--block-lavender-t); --l: var(--block-lavender-l); --r: var(--block-lavender-r); }
+.backdrop__tone--apricot { --t: var(--block-apricot-t); --l: var(--block-apricot-l); --r: var(--block-apricot-r); }
+
+/* 블록의 자리. 글이 놓이는 가운데를 피해 가장자리에 두고, 글 뒤로는 옅은 블록의 일부만 걸치게 한다. */
+.backdrop__drift--machine {
+  top: -3vw;
+  right: -4vw;
+  width: clamp(230px, 23vw, 430px);
 }
 
-.backdrop__drift--peach {
-  top: 26vh;
-  left: -11vw;
-  width: clamp(220px, 26vw, 400px);
-  height: clamp(200px, 24vw, 370px);
+.backdrop__drift--slab {
+  top: 40vh;
+  left: -17vw;
+  width: clamp(230px, 22vw, 400px);
 }
 
-.backdrop__drift--peach .backdrop__pebble {
-  border-radius: 58% 42% 63% 37% / 45% 55% 45% 55%;
-  background: radial-gradient(circle at 34% 26%, #fff6f0 0%, #ffe7da 55%, #ffdccb 100%);
-  box-shadow: 0 40px 70px -40px rgba(255, 150, 110, 0.4);
+.backdrop__drift--pillar {
+  top: 50vh;
+  right: -2vw;
+  width: clamp(100px, 9vw, 170px);
 }
 
-.backdrop__drift--mint {
-  top: 58vh;
-  right: -8vw;
-  width: clamp(200px, 22vw, 340px);
-  height: clamp(180px, 20vw, 310px);
+.backdrop__drift--steps {
+  bottom: -7vh;
+  left: -9vw;
+  width: clamp(190px, 18vw, 320px);
 }
 
-.backdrop__drift--mint .backdrop__pebble {
-  border-radius: 63% 37% 54% 46% / 40% 58% 42% 60%;
-  background: radial-gradient(circle at 32% 28%, #f3fcf9 0%, #dcf5ec 55%, #cdeee2 100%);
-  box-shadow: 0 40px 70px -40px rgba(70, 190, 150, 0.35);
-  animation-delay: -9s;
-}
-
-.backdrop__drift--lavender {
-  bottom: -12vh;
-  left: 8vw;
-  width: clamp(190px, 20vw, 320px);
-  height: clamp(170px, 18vw, 290px);
-}
-
-.backdrop__drift--lavender .backdrop__pebble {
-  border-radius: 50% 50% 38% 62% / 58% 44% 56% 42%;
-  background: radial-gradient(circle at 34% 28%, #f9f6ff 0%, #ebe5ff 55%, #e0d8fb 100%);
-  box-shadow: 0 40px 70px -40px rgba(140, 110, 230, 0.35);
-  animation-delay: -3s;
-}
-
-.backdrop__drift--apricot {
-  top: 12vh;
+.backdrop__drift--cube {
+  top: 11vh;
   left: 46vw;
-  width: clamp(70px, 7vw, 120px);
-  height: clamp(64px, 6.4vw, 110px);
+  width: clamp(60px, 5.6vw, 100px);
 }
 
-.backdrop__drift--apricot .backdrop__pebble {
-  border-radius: 46% 54% 58% 42% / 54% 46% 54% 46%;
-  background: radial-gradient(circle at 34% 28%, #fff8ee 0%, #ffecd2 60%, #ffe2bd 100%);
-  box-shadow: 0 24px 40px -24px rgba(240, 160, 70, 0.4);
-  animation-delay: -12s;
+.backdrop__drift--puck {
+  top: 96vh;
+  left: -2vw;
+  width: clamp(80px, 7vw, 130px);
 }
 
-/* 휴대폰에서는 덩어리가 글의 대부분을 덮지 않도록 줄이고 가장자리로 민다. */
+.backdrop__drift--bars {
+  top: 80vh;
+  right: -4vw;
+  width: clamp(220px, 21vw, 380px);
+}
+
+/* 아래 둘은 첫 화면 밑에서 기다리다가 페이지를 내리면 올라온다. */
+.backdrop__drift--tower {
+  top: 132vh;
+  right: -1vw;
+  width: clamp(130px, 12vw, 230px);
+}
+
+.backdrop__drift--tile {
+  top: 185vh;
+  left: -5vw;
+  width: clamp(200px, 19vw, 350px);
+}
+
+/* 휴대폰에서는 블록이 글의 대부분을 덮지 않도록 줄이고 가장자리로 밀며, 일부는 그리지 않는다. */
 @media (max-width: 600px) {
-  .backdrop__drift--periwinkle {
-    top: -70px;
-    right: -90px;
-    width: 250px;
-    height: 225px;
+  .backdrop__drift--machine {
+    top: -50px;
+    right: -80px;
+    width: 230px;
   }
 
-  .backdrop__drift--peach {
-    left: -80px;
-    width: 170px;
-    height: 155px;
+  .backdrop__drift--slab {
+    left: -130px;
+    width: 200px;
   }
 
-  .backdrop__drift--mint {
-    right: -70px;
-    width: 160px;
-    height: 145px;
+  .backdrop__drift--pillar {
+    right: -30px;
+    width: 90px;
   }
 
-  .backdrop__drift--lavender {
-    left: -50px;
+  .backdrop__drift--steps {
+    left: -40px;
     width: 150px;
-    height: 135px;
   }
 
-  .backdrop__drift--apricot {
-    left: 62vw;
-    width: 52px;
-    height: 48px;
+  .backdrop__drift--cube {
+    left: 64vw;
+    width: 46px;
+  }
+
+  .backdrop__drift--tower {
+    right: -40px;
+    width: 110px;
+  }
+
+  .backdrop__drift--puck,
+  .backdrop__drift--bars,
+  .backdrop__drift--tile {
+    display: none;
   }
 }
 
 @keyframes backdrop-float {
   from {
-    transform: translate(0, 0) rotate(0deg);
+    transform: translateY(0);
   }
 
   to {
-    transform: translate(14px, -22px) rotate(7deg);
+    transform: translateY(-18px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .backdrop__pebble {
+  .backdrop__float {
     animation: none;
   }
 }
