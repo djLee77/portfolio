@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import { initializeWorkerSelectionAnimation } from './workerSelectionAnimation';
 import { constraintLabel } from './workerSelectionScript';
 import './WorkerSelectionDemo.css';
@@ -17,7 +17,9 @@ export function WorkerSelectionDemo() {
   const titleId = useId();
   const descriptionId = useId();
 
-  useEffect(() => {
+  // 장면의 높이는 여기서 정해진다. 화면을 그리기 전에 잡아야 아래 내용이 밀리지 않고,
+  // 새로고침할 때 브라우저가 되살리는 스크롤 위치도 어긋나지 않는다.
+  useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     return initializeWorkerSelectionAnimation(root);

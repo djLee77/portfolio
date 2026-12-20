@@ -16,6 +16,8 @@
   min-width: 0;
   margin: 0 auto;
   font-size: 14px;
+  /* 아래에서 장면 높이를 이 블록의 폭에 따라 정하기 위한 기준 */
+  container-type: inline-size;
 }
 
 .worker-demo__heading h4 { font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 700; line-height: 1.5; margin: 0 0 .35rem; }
@@ -47,7 +49,20 @@
 .worker-demo__caption > *, .worker-demo__sizer > * { grid-area: 1 / 1; min-width: 0; }
 .worker-demo__sizer { display: grid; visibility: hidden; }
 
-.worker-demo__scene { display: block; width: 100%; overflow: visible; }
+.worker-demo__scene {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  /* 장면의 높이는 스크립트가 폭을 잰 뒤 다시 정한다. 그 전에 브라우저가 스크롤 위치를 잡아도(주소의 #, 새로고침)
+     어긋나지 않도록 같은 값을 미리 적어 둔다. workerSelectionLayout.ts와 맞는지는 테스트가 확인한다. */
+  height: 518px;
+}
+@container (min-width: 620px) {
+  .worker-demo__scene { height: 428px; }
+}
+@container (max-width: 275px) {
+  .worker-demo__scene { height: 546px; }
+}
 .worker-demo__scene text { fill: var(--wk-fg); font-family: inherit; font-weight: 500; font-size: 14px; }
 .worker-demo__scene .wk-s { font-size: 12px; }
 .worker-demo__scene .wk-xs { font-size: 11px; }
