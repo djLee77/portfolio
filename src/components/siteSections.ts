@@ -16,6 +16,7 @@ export const siteSections: readonly SiteSection[] = [
   { id: 'think', label: 'Think' },
   { id: 'about', label: 'About' },
   { id: 'build', label: 'Build' },
+  { id: 'write', label: 'Write' },
   { id: 'connect', label: 'Connect' },
 ];
 

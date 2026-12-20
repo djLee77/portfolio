@@ -22,11 +22,12 @@ const viewport = 800;
 const page = 8200;
 const active = scrollY => site.pickActiveSection(tops, scrollY, viewport, page);
 
-test('the page has four sections and the bar links to all but the first', () => {
-  assert.deepEqual(plain(site.siteSections).map(section => section.id), ['think', 'about', 'build', 'connect']);
+test('the page has five sections and the bar links to all but the first', () => {
+  assert.deepEqual(plain(site.siteSections).map(section => section.id), ['think', 'about', 'build', 'write', 'connect']);
   assert.deepEqual(plain(site.navSections), [
     { id: 'about', label: 'About' },
     { id: 'build', label: 'Build' },
+    { id: 'write', label: 'Write' },
     { id: 'connect', label: 'Connect' },
   ]);
 });

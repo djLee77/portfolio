@@ -122,6 +122,17 @@
   }
 }
 
+/* 아주 좁은 화면에는 이름과 링크 네 개가 함께 들어가지 않는다. 링크를 남기고 이름을 뺀다. */
+@media (max-width: 350px) {
+  .site-nav {
+    justify-content: flex-end;
+  }
+
+  .site-nav__brand {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-nav,
   .site-nav__brand,

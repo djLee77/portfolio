@@ -75,7 +75,7 @@ test('gives every project an address that stays the same when the order changes'
 
 test('project addresses do not collide with each other or with a section', () => {
   const sectionIds = loadSectionIds();
-  assert.equal(sectionIds.length, 4);
+  assert.equal(sectionIds.length, 5);
   const all = [...sectionIds, ...projects.map(project => project.id)];
   assert.equal(new Set(all).size, all.length);
 });
