@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 
 export function AboutSection() {
   return (
-    <section style={{ background: 'var(--bg-color)', position: 'relative', padding: '10rem 6vw', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+    <section id="about" style={{ background: 'var(--bg-color)', position: 'relative', padding: '10rem 6vw', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       <motion.p
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}

@@ -72,6 +72,7 @@ export function ConnectSection() {
 
   return (
     <motion.section
+      id="connect"
       ref={sectionRef}
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}

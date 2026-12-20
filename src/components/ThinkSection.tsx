@@ -103,6 +103,7 @@ export function ThinkSection() {
 
   return (
     <section
+      id="think"
       className="think-hero"
       style={{
         position: 'relative',

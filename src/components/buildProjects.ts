@@ -1,10 +1,14 @@
 // Build 섹션에 나열하는 프로젝트. 최근 것이 위로 오며, 화면의 번호(num)는 이 순서를 따른다.
 export interface BuildProject {
+  /** 항목의 주소(#id). 공유된 링크에 쓰이므로 순서나 제목이 바뀌어도 그대로 둔다. */
+  readonly id: string;
   readonly num: string;
   readonly company: string;
   /** 끝난 프로젝트는 'YYYY.MM — YYYY.MM', 진행 중이면 '진행 중' */
   readonly period: string;
   readonly title: string;
+  /** 바로가기 목록에 쓰는 짧은 이름 */
+  readonly shortTitle: string;
   readonly role: string;
   readonly overview: string;
   readonly tech: readonly string[];
@@ -15,10 +19,12 @@ export interface BuildProject {
 
 export const projects: readonly BuildProject[] = [
   {
+    id: 'sk-materials-aps',
     num: '01',
     company: 'VMS Solutions',
     period: '진행 중',
     title: 'SK 머티리얼즈 APS 구축',
+    shortTitle: 'SK 머티리얼즈',
     role: '웹 개발',
     overview: 'SK 머티리얼즈의 생산계획(APS) 시스템 구축에서 웹 개발을 담당. 계획 결과를 분석하는 화면과 조회 API를 개발.',
     tech: ['TypeScript', 'React', 'Vite', 'Tailwind CSS', 'TanStack Query', 'Zustand', 'Java', 'Spring Boot', 'JPA', 'QueryDSL', 'SQL Server'],
@@ -29,10 +35,12 @@ export const projects: readonly BuildProject[] = [
     ],
   },
   {
+    id: 'lt-metal-jsr-engine',
     num: '02',
     company: 'VMS Solutions',
     period: '진행 중',
     title: 'LT메탈·JSR APS 엔진 유지보수',
+    shortTitle: 'LT메탈·JSR',
     role: '시뮬레이션 엔진 유지보수',
     overview: 'LT메탈과 JSR에서 운영 중인 APS 시스템의 엔진 유지보수를 담당. 유지보수를 하면서 형상 관리와 배포 절차의 기준을 정립.',
     tech: ['C#', '.NET', 'Git'],
@@ -43,10 +51,12 @@ export const projects: readonly BuildProject[] = [
     ],
   },
   {
+    id: 'hanwha-parts-poc',
     num: '03',
     company: 'VMS Solutions',
     period: '2026.09 — 2026.10',
     title: '한화에어로스페이스 부품조립 SF계획시스템 PoC',
+    shortTitle: '한화 부품조립 PoC',
     role: '요구사항 수집 · 데이터 분석 · 설계 · 구현',
     overview: '부품조립 SF계획시스템 PoC를 1인으로 수행해 프로젝트를 수주. 설비별 생산순서계획을 만드는 시뮬레이션 엔진과, 그 결과를 분석하는 화면·조회 API를 설계·구현.',
     tech: ['C#', '.NET', 'linq2db', 'TypeScript', 'React', 'Vite', 'Tailwind CSS', 'TanStack Query', 'Zustand', 'Java', 'Spring Boot', 'JPA', 'QueryDSL'],
@@ -58,11 +68,13 @@ export const projects: readonly BuildProject[] = [
     ],
   },
   {
+    id: 'hanwha-engine-assembly',
     num: '04',
     detail: 'workerSelection',
     company: 'VMS Solutions',
     period: '2025.06 — 2025.12',
     title: '한화에어로스페이스 엔진조립 SF계획시스템',
+    shortTitle: '한화 엔진조립',
     role: '시뮬레이션 엔진 개발 · 웹 개발 · 환경 구축',
     overview: '항공기 엔진 조립 공정의 생산계획 자동화 시스템 신규 구축. 폐쇄망 환경에서 프론트엔드 개발, 시뮬레이션 엔진 설계·구현·검증, CI/CD 인프라 구축을 전담.',
     tech: ['C#', 'TypeScript', 'React.js', 'Cytoscape.js', 'MariaDB', 'Gitea', 'Nexus', 'CI/CD'],
@@ -74,11 +86,13 @@ export const projects: readonly BuildProject[] = [
     ],
   },
   {
+    id: 'kolmar-aps',
     num: '05',
     detail: 'materialDemo',
     company: 'VMS Solutions',
     period: '2024.10 — 2025.05',
     title: '한국콜마 APS 엔진 고도화',
+    shortTitle: '한국콜마',
     role: '시뮬레이션 엔진 반자동화 기능 · 자재가용성 점검 기능 개발',
     overview: '화장품 제조사 한국콜마의 APS 엔진 고도화 프로젝트. Agile/Sprint 기반으로 시뮬레이션 엔진 설계·구현·검증을 담당하며, 현업 인터뷰를 통해 요구사항 정의 및 검증 프로세스를 직접 수행.',
     tech: ['C#', '도메인 모델링', '최적화'],

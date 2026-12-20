@@ -15,6 +15,14 @@ function loadProjects() {
 
 const projects = loadProjects();
 
+function loadSectionIds() {
+  const source = readFileSync(new URL('../src/components/siteSections.ts', import.meta.url), 'utf8');
+  const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2023, module: ts.ModuleKind.CommonJS } });
+  const exports = {};
+  vm.runInNewContext(compiled.outputText, { exports });
+  return JSON.parse(JSON.stringify(exports.siteSections)).map(section => section.id);
+}
+
 test('lists the five projects most recent first', () => {
   assert.deepEqual(projects.map(project => project.title), [
     'SK 머티리얼즈 APS 구축',
@@ -51,4 +59,33 @@ test('gives every project enough detail to read on its own', () => {
 
 test('attaches a visual only to the projects that have one', () => {
   assert.deepEqual(projects.map(project => project.detail ?? null), [null, null, null, 'workerSelection', 'materialDemo']);
+});
+
+test('gives every project an address that stays the same when the order changes', () => {
+  // 이 값은 공유된 링크(예: 이력서의 #hanwha-engine-assembly)에 쓰이므로 바꾸면 링크가 끊어진다.
+  assert.deepEqual(projects.map(project => project.id), [
+    'sk-materials-aps',
+    'lt-metal-jsr-engine',
+    'hanwha-parts-poc',
+    'hanwha-engine-assembly',
+    'kolmar-aps',
+  ]);
+  for (const project of projects) assert.match(project.id, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${project.title}: id`);
+});
+
+test('project addresses do not collide with each other or with a section', () => {
+  const sectionIds = loadSectionIds();
+  assert.equal(sectionIds.length, 4);
+  const all = [...sectionIds, ...projects.map(project => project.id)];
+  assert.equal(new Set(all).size, all.length);
+});
+
+test('gives every project a short name for the shortcut list', () => {
+  assert.deepEqual(projects.map(project => project.shortTitle), [
+    'SK 머티리얼즈',
+    'LT메탈·JSR',
+    '한화 부품조립 PoC',
+    '한화 엔진조립',
+    '한국콜마',
+  ]);
 });

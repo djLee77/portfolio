@@ -7,6 +7,27 @@
   --accent: #3182f6;              /* Toss Blue */
   --accent-soft: rgba(49, 130, 246, 0.08);
   --accent-border: rgba(49, 130, 246, 0.18);
+  /* 화면 위에 고정된 내비게이션 바의 높이 */
+  --nav-height: 3.5rem;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --nav-height: 3.25rem;
+  }
+}
+
+/* 링크로 이동할 때 부드럽게 움직인다. 움직임을 줄이도록 설정한 환경에서는 바로 이동한다. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* 도착한 섹션이나 프로젝트의 위쪽이 내비게이션 바에 가려지지 않게 한다. */
+section[id],
+article[id] {
+  scroll-margin-top: var(--nav-height);
 }
 
 * {
