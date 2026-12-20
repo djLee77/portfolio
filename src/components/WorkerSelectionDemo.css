@@ -1,0 +1,67 @@
+/* 작업자 선정 데모. 색은 이 블록 안에서만 쓴다. */
+.worker-demo {
+  --wk-bg: #fff;
+  --wk-fg: #243247;
+  --wk-muted: #596b81;
+  --wk-lane: #eef2f7;
+  --wk-grid: #d6dfea;
+  --wk-busy: #c5cfdc;
+  --wk-job-1: #1b64da;
+  --wk-job-2: #6a54b8;
+  --wk-ok: #16816b;
+  --wk-warn: #b5681c;
+  color: var(--wk-fg);
+  width: 100%;
+  max-width: 1000px;
+  min-width: 0;
+  margin: 0 auto;
+  font-size: 14px;
+}
+
+.worker-demo__heading h4 { font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 700; line-height: 1.5; margin: 0 0 .35rem; }
+.worker-demo__heading p { color: var(--wk-muted); font-size: .875rem; line-height: 1.6; }
+
+.worker-demo__controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1.2rem; }
+.worker-demo__controls button { min-height: 44px; padding: .65rem 1rem; border: 1px solid var(--wk-grid); border-radius: 10px; background: #fff; color: var(--wk-fg); font: inherit; font-weight: 600; cursor: pointer; }
+.worker-demo__controls .worker-demo__play { min-width: 6.5rem; background: var(--wk-job-1); color: #fff; border-color: var(--wk-job-1); }
+.worker-demo__controls button:hover:not(:disabled) { filter: brightness(.96); }
+.worker-demo__controls button:disabled { opacity: .45; cursor: default; }
+.worker-demo button:focus-visible, .worker-demo__switch input:focus-visible { outline: 3px solid var(--wk-job-1); outline-offset: 3px; }
+
+/* 결말을 바꾸는 스위치 */
+.worker-demo__switch { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 .3rem; font-weight: 600; cursor: pointer; }
+.worker-demo__switch input { appearance: none; flex-shrink: 0; position: relative; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: #8494a8; cursor: pointer; transition: background-color .2s; }
+.worker-demo__switch input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.worker-demo__switch input:checked { background: var(--wk-job-1); }
+.worker-demo__switch input:checked::before { transform: translateX(16px); }
+
+.worker-demo__stages { display: flex; flex-wrap: wrap; list-style: none; gap: 0 .9rem; margin: .8rem 0 .2rem; padding: 0; counter-reset: worker-stage; }
+.worker-demo__stages li { counter-increment: worker-stage; }
+.worker-demo__stages button { min-height: 40px; padding: .3rem 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--wk-muted); font: inherit; font-size: .875rem; cursor: pointer; }
+.worker-demo__stages button::before { content: counter(worker-stage) '. '; }
+.worker-demo__stages button:hover { color: var(--wk-fg); }
+.worker-demo__stages [aria-current=step] { color: #1857c0; border-bottom-color: var(--wk-job-1); font-weight: 700; }
+
+/* 지금 문구와, 자리만 잡는 나머지 문구들을 같은 칸에 겹쳐 둔다. 칸의 높이는 가장 긴 문구에 맞춰진다. */
+.worker-demo__caption { display: grid; margin: .6rem 0 1rem; padding: .8rem 1rem; border-radius: 12px; background: #f1f6fd; font-size: .875rem; line-height: 1.6; }
+.worker-demo__caption > *, .worker-demo__sizer > * { grid-area: 1 / 1; min-width: 0; }
+.worker-demo__sizer { display: grid; visibility: hidden; }
+
+.worker-demo__scene { display: block; width: 100%; overflow: visible; }
+.worker-demo__scene text { fill: var(--wk-fg); font-family: inherit; font-weight: 500; font-size: 14px; }
+.worker-demo__scene .wk-s { font-size: 12px; }
+.worker-demo__scene .wk-xs { font-size: 11px; }
+.worker-demo__scene .wk-b { font-weight: 700; }
+.worker-demo__scene .wk-num { font-variant-numeric: tabular-nums; }
+.worker-demo__scene .wk-muted { fill: var(--wk-muted); }
+.worker-demo__scene .wk-ok { fill: var(--wk-ok); }
+.worker-demo__scene .wk-warn { fill: #9a5510; }
+.worker-demo__scene .wk-job1 { fill: var(--wk-job-1); }
+.worker-demo__scene .wk-job2 { fill: var(--wk-job-2); }
+.worker-demo__scene .wk-on { fill: #fff; }
+
+.worker-demo__disclosure { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid #e5eaf1; color: var(--wk-muted); font-size: .8125rem; line-height: 1.7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .worker-demo__switch input, .worker-demo__switch input::before { transition: none; }
+}

@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "test": "node --test \"tests/**/*.test.mjs\"",
     "test:material": "node --test tests/material-check-model.test.mjs"
   },
   "dependencies": {
