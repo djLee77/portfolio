@@ -1,3 +1,4 @@
+import { isWellInView } from './demoVisibility';
 import { activeVisits, allocation, allocateAt, collectAt, endAt, finishedAt, getPhase, jobs, marks, materials, processes, roundDuration, sortAt, visitsFor } from './materialCheckModel';
 import { cardPosition, clamp, createSceneLayout, ease, lerp, markerPosition, positionForJob } from './materialCheckLayout';
 import type { Point, SceneLayout } from './materialCheckLayout';
@@ -54,8 +55,9 @@ export function initializeMaterialCheckAnimation(root: HTMLDivElement): () => vo
     workpieces: element<SVGGElement>('workpieces'), materials: element<SVGGElement>('materials'),
     requests: element<SVGGElement>('requests'), flight: element<SVGGElement>('flight'), labels: element<SVGGElement>('labels'),
   };
-  const state = { time: 0, running: false };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // 움직임을 줄인 환경에서는 저절로 재생하지 않고 결과부터 보여 준다.
+  const state = { time: reduced.matches ? endAt : 0, running: false, autoStarted: false };
   let layout: SceneLayout | undefined;
   let frameId: number | null = null;
   let lastTime: number | null = null;
@@ -230,13 +232,20 @@ export function initializeMaterialCheckAnimation(root: HTMLDivElement): () => vo
       frameId = requestAnimationFrame(frame);
     }
   }
+  // 사람이 직접 조작한 뒤에는 저절로 시작하지 않고, 그때부터 설명 문구가 바뀌면 읽어 준다.
+  function touched() {
+    state.autoStarted = true;
+    message.setAttribute('aria-live', 'polite');
+  }
   function onPlay() {
+    touched();
     if (state.time >= endAt) state.time = 0;
     state.running = !state.running;
     render();
     wake();
   }
   function onNext() {
+    touched();
     state.time = [collectAt, sortAt, allocateAt, endAt].find(value => value > state.time + 0.01) ?? endAt;
     if (state.time >= endAt) state.running = false;
     render();
@@ -245,15 +254,24 @@ export function initializeMaterialCheckAnimation(root: HTMLDivElement): () => vo
   function onVisibilityChange() { lastTime = null; if (!document.hidden) wake(); }
   const resizeObserver = new ResizeObserver(() => { if (!disposed) buildLayout(); });
   const intersectionObserver = new IntersectionObserver(entries => {
-    visible = entries[0]?.isIntersecting ?? false;
+    const entry = entries[entries.length - 1];
+    if (!entry) return;
+    visible = entry.isIntersecting;
+    // 장면이 화면에 충분히 들어오면 한 번만 저절로 시작한다.
+    if (!state.autoStarted && !reduced.matches && state.time === 0
+      && isWellInView(entry.intersectionRect.height, entry.boundingClientRect.height, entry.rootBounds?.height ?? window.innerHeight)) {
+      state.autoStarted = true;
+      state.running = true;
+      render();
+    }
     if (visible) wake();
-  }, { threshold: 0 });
+  }, { threshold: Array.from({ length: 11 }, (_, index) => index / 10) });
   play.addEventListener('click', onPlay);
   next.addEventListener('click', onNext);
   reduced.addEventListener('change', render);
   document.addEventListener('visibilitychange', onVisibilityChange);
   resizeObserver.observe(root);
-  intersectionObserver.observe(root);
+  intersectionObserver.observe(svg);
   buildLayout();
   return () => {
     disposed = true;

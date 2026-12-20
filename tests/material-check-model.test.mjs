@@ -16,6 +16,7 @@ function loadModule(name, dependencies = {}, platform = {}) {
 }
 const model = loadModule('materialCheckModel');
 const geometry = loadModule('materialCheckLayout', { './materialCheckModel': model });
+const visibility = loadModule('demoVisibility');
 const plain = value => JSON.parse(JSON.stringify(value));
 
 test('each workpiece traverses forming, assembly, and packing in order', () => {
@@ -150,7 +151,7 @@ test('renderer supports concurrent workpieces, replay, reduced motion, and clean
     const media = Object.assign(new EventTarget(), { matches: reducedMotion });
     const document = Object.assign(new EventTarget(), { hidden: false });
     class Observer { observe() {} disconnect() { disconnected++; } }
-    const renderer = loadModule('materialCheckAnimation', { './materialCheckModel': model, './materialCheckLayout': geometry }, {
+    const renderer = loadModule('materialCheckAnimation', { './materialCheckModel': model, './materialCheckLayout': geometry, './demoVisibility': visibility }, {
       window: { matchMedia: () => media }, document, ResizeObserver: Observer, IntersectionObserver: Observer,
       requestAnimationFrame: callback => { frames.set(++nextFrame, callback); return nextFrame; },
       cancelAnimationFrame: id => frames.delete(id),
@@ -179,4 +180,92 @@ test('renderer supports concurrent workpieces, replay, reduced motion, and clean
     parts.play.dispatchEvent(new Event('click'));
     assert.equal(frames.size, 0);
   }
+});
+
+// The demo now sits in the page itself instead of a dialog, so it decides on its own when to start.
+function mountMaterial({ reducedMotion = false } = {}) {
+  class Element extends EventTarget {
+    innerHTML = ''; textContent = ''; dataset = {}; style = {}; attributes = new Map(); disabled = false;
+    setAttribute(name, value) { this.attributes.set(name, value); }
+    removeAttribute(name) { this.attributes.delete(name); }
+  }
+  const parts = Object.fromEntries(['scene', 'play', 'next', 'message', 'environment', 'equipment', 'workpieces', 'materials', 'requests', 'flight', 'labels'].map(name => [name, new Element()]));
+  const stages = ['mark', 'collect', 'sort', 'allocate'].map(stage => Object.assign(new Element(), { dataset: { stage } }));
+  const root = Object.assign(new Element(), {
+    clientWidth: 880,
+    querySelector: selector => parts[selector.match(/="([^"]+)"/)[1]],
+    querySelectorAll: selector => selector === '[data-stage]' ? stages : [],
+  });
+  const frames = new Map(); let nextFrame = 0; let timestamp = 0;
+  const media = Object.assign(new EventTarget(), { matches: reducedMotion });
+  const document = Object.assign(new EventTarget(), { hidden: false });
+  const watchers = [];
+  class Resize { observe() {} disconnect() {} }
+  class Intersection {
+    constructor(callback) { this.callback = callback; watchers.push(this); }
+    observe(target) { this.target = target; }
+    disconnect() {}
+  }
+  const renderer = loadModule('materialCheckAnimation', { './materialCheckModel': model, './materialCheckLayout': geometry, './demoVisibility': visibility }, {
+    window: { matchMedia: () => media, innerHeight: 800 }, document, ResizeObserver: Resize, IntersectionObserver: Intersection,
+    requestAnimationFrame: callback => { frames.set(++nextFrame, callback); return nextFrame; },
+    cancelAnimationFrame: id => frames.delete(id),
+  });
+  renderer.initializeMaterialCheckAnimation(root);
+  return {
+    root, parts, frames,
+    watched: () => watchers[0].target,
+    click: element => element.dispatchEvent(new Event('click')),
+    // The scene (1000px tall) is taller than the screen (800px); this reports how much of it is on screen.
+    show: visibleHeight => watchers[0].callback([{ isIntersecting: visibleHeight > 0, intersectionRect: { height: visibleHeight }, boundingClientRect: { height: 1000 }, rootBounds: { height: 800 } }]),
+    run: seconds => {
+      for (let elapsed = 0; elapsed < seconds * 1000; elapsed += 16) {
+        const callbacks = [...frames.values()]; frames.clear();
+        callbacks.forEach(callback => callback(timestamp)); timestamp += 16;
+      }
+    },
+  };
+}
+
+test('the material demo starts by itself once its scene fills half the screen', () => {
+  const demo = mountMaterial();
+  assert.equal(demo.watched(), demo.parts.scene);
+  demo.show(200);
+  assert.equal(demo.frames.size, 0);
+  assert.equal(demo.parts.play.textContent, '애니메이션 재생');
+  demo.show(450);
+  assert.equal(demo.frames.size, 1);
+  assert.equal(demo.parts.play.textContent, '일시정지');
+  demo.run(6);
+  assert.equal(demo.root.dataset.activeMachines, '4');
+});
+
+test('with reduced motion the material demo shows the finished allocation and stays still', () => {
+  const demo = mountMaterial({ reducedMotion: true });
+  assert.equal(demo.root.dataset.phase, 'done');
+  assert.equal(demo.root.dataset.marks, '12');
+  assert.equal(demo.parts.play.textContent, '다시 재생');
+  demo.show(450);
+  assert.equal(demo.frames.size, 0);
+  assert.equal(demo.root.dataset.phase, 'done');
+});
+
+test('once the user has used the controls the material demo no longer starts by itself', () => {
+  const demo = mountMaterial();
+  demo.click(demo.parts.play);
+  demo.click(demo.parts.play);
+  assert.equal(demo.parts.play.textContent, '애니메이션 재생');
+  demo.show(450);
+  demo.run(1);
+  assert.equal(demo.parts.play.textContent, '애니메이션 재생');
+  assert.equal(demo.root.dataset.marks, '0');
+});
+
+test('the material caption is not announced until the user touches a control', () => {
+  const demo = mountMaterial();
+  demo.show(450);
+  demo.run(1);
+  assert.equal(demo.parts.message.attributes.has('aria-live'), false);
+  demo.click(demo.parts.next);
+  assert.equal(demo.parts.message.attributes.get('aria-live'), 'polite');
 });

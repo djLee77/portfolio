@@ -29,7 +29,7 @@ export function MaterialCheckDemo() {
         <li data-stage="sort">우선순위 정렬</li>
         <li data-stage="allocate">순차 할당</li>
       </ol>
-      <p data-material-part="message" className="material-check-demo__message" aria-live="polite">
+      <p data-material-part="message" className="material-check-demo__message">
         두 라인에서 작업물이 동시에 이동하며 공정마다 필요한 자재에 소요를 기록합니다.
       </p>
       <svg data-material-part="scene" className="material-check-demo__scene" role="img" aria-labelledby={`${titleId} ${descriptionId}`}>

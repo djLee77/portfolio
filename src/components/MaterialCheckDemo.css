@@ -22,7 +22,7 @@
 .material-check-demo__heading p { color: var(--muted-foreground); font-size: .875rem; line-height: 1.6; }
 .material-check-demo__controls { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; }
 .material-check-demo__controls button { min-height: 44px; padding: .65rem 1rem; border: 1px solid #d6dfea; border-radius: 10px; background: #fff; color: #243247; font: inherit; font-weight: 600; cursor: pointer; }
-.material-check-demo__controls .material-check-demo__play { background: #3182f6; color: #fff; border-color: #3182f6; }
+.material-check-demo__controls .material-check-demo__play { background: #1b64da; color: #fff; border-color: #1b64da; }
 .material-check-demo__controls button:hover:not(:disabled) { filter: brightness(.96); }
 .material-check-demo__controls button:disabled { opacity: .45; cursor: default; }
 .material-check-demo__controls button:focus-visible, .aps-material-entry button:focus-visible { outline: 3px solid #3182f6; outline-offset: 3px; }
