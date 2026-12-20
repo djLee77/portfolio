@@ -47,3 +47,35 @@ export function hashTargetId(hash: string): string | null {
     return null;
   }
 }
+
+/** 페이지가 열렸을 때의 상황 */
+export interface ArrivalInput {
+  /** 새로고침이나 뒤로 가기로 다시 열린 경우 */
+  readonly revisiting: boolean;
+  /** 지금의 스크롤 위치 */
+  readonly scrollY: number;
+  /** 이 주소를 떠날 때 기억해 둔 스크롤 위치. 없으면 null */
+  readonly savedY: number | null;
+  /** 주소의 #이 가리키는 요소가 있는지 */
+  readonly hasTarget: boolean;
+}
+
+export type ArrivalPlan = { readonly kind: 'stay' } | { readonly kind: 'target' } | { readonly kind: 'restore'; readonly top: number };
+
+/** 페이지가 열렸을 때 어디에서 시작할지 정한다. */
+export function planArrival({ revisiting, scrollY, savedY, hasTarget }: ArrivalInput): ArrivalPlan {
+  const byAddress: ArrivalPlan = hasTarget ? { kind: 'target' } : { kind: 'stay' };
+  if (!revisiting) return byAddress;
+  // 브라우저가 보던 위치를 이미 되살렸다.
+  if (scrollY > 1) return { kind: 'stay' };
+  // 되살리지 못하고 맨 위에 있다. 떠날 때 기억해 둔 위치가 있으면 그리로 간다(그때도 맨 위였다면 그대로 둔다).
+  if (savedY !== null) return savedY > 1 ? { kind: 'restore', top: savedY } : { kind: 'stay' };
+  return byAddress;
+}
+
+/** 저장해 둔 스크롤 위치를 읽는다. 없거나 숫자가 아니면 null이다. */
+export function parseSavedScroll(value: string | null): number | null {
+  if (value === null || value.trim() === '') return null;
+  const top = Number(value);
+  return Number.isFinite(top) && top >= 0 ? top : null;
+}

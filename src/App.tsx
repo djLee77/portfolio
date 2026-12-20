@@ -4,9 +4,12 @@ import { BuildSection }   from './components/BuildSection';
 import { ConnectSection } from './components/ConnectSection';
 import { ParallaxBackground } from './components/ParallaxBackground';
 import { SiteNav } from './components/SiteNav';
+import { useStartPosition } from './components/useStartPosition';
 import './index.css';
 
 function App() {
+  useStartPosition();
+
   return (
     <>
       <SiteNav />

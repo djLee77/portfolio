@@ -78,3 +78,43 @@ test('an empty or broken address points at nothing', () => {
   assert.equal(site.hashTargetId('#'), null);
   assert.equal(site.hashTargetId('#%E0%A4%A'), null);
 });
+
+// ---- 페이지가 열렸을 때 어디에서 시작할지 ----
+const plan = input => plain(site.planArrival({ revisiting: false, scrollY: 0, savedY: null, hasTarget: false, ...input }));
+
+test('a first visit with #name in the address starts at that element', () => {
+  assert.deepEqual(plan({ hasTarget: true }), { kind: 'target' });
+});
+
+test('a first visit without a usable #name stays at the top', () => {
+  assert.deepEqual(plan({}), { kind: 'stay' });
+  // 예전 방문에서 남은 위치가 있어도 새로 들어온 방문에는 쓰지 않는다.
+  assert.deepEqual(plan({ savedY: 3000 }), { kind: 'stay' });
+});
+
+test('after a reload the position the browser restored is left alone', () => {
+  assert.deepEqual(plan({ revisiting: true, scrollY: 4978, savedY: 4978, hasTarget: true }), { kind: 'stay' });
+});
+
+test('after a reload the browser failed to restore, the page returns to where it was', () => {
+  assert.deepEqual(plan({ revisiting: true, scrollY: 0, savedY: 4978, hasTarget: true }), { kind: 'restore', top: 4978 });
+  assert.deepEqual(plan({ revisiting: true, scrollY: 0, savedY: 4978 }), { kind: 'restore', top: 4978 });
+});
+
+test('a reload from the top stays at the top even with #name in the address', () => {
+  assert.deepEqual(plan({ revisiting: true, scrollY: 0, savedY: 0, hasTarget: true }), { kind: 'stay' });
+});
+
+test('a reload with no remembered position falls back to the #name element', () => {
+  assert.deepEqual(plan({ revisiting: true, scrollY: 0, savedY: null, hasTarget: true }), { kind: 'target' });
+  assert.deepEqual(plan({ revisiting: true, scrollY: 0, savedY: null }), { kind: 'stay' });
+});
+
+test('a remembered position is read back only when it is a real number', () => {
+  assert.equal(site.parseSavedScroll('4978'), 4978);
+  assert.equal(site.parseSavedScroll('0'), 0);
+  assert.equal(site.parseSavedScroll(null), null);
+  assert.equal(site.parseSavedScroll(''), null);
+  assert.equal(site.parseSavedScroll('abc'), null);
+  assert.equal(site.parseSavedScroll('-5'), null);
+});
