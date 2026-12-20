@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { MaterialCheckDemo } from './MaterialCheckDemo';
+import { ProductionLineArt } from './ProductionLineArt';
 import { WorkerSelectionDemo } from './WorkerSelectionDemo';
 import { projects } from './buildProjects';
 import './BuildSection.css';
@@ -10,16 +11,23 @@ import './BuildSection.css';
 export function BuildSection() {
   return (
     <section id="build" style={{ background: 'var(--bg-color)', position: 'relative' }}>
-      <div style={{ padding: '7rem 6vw 5rem' }}>
-        <p style={{ fontSize: '0.95rem', letterSpacing: '0.3em', color: 'var(--accent-ink)', textTransform: 'uppercase', fontWeight: 800, marginBottom: '1.2rem' }}>
-          03 — Build
-        </p>
-        <h2 style={{ fontSize: 'clamp(4.5rem, 8vw, 7.5rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.045em', lineHeight: 1.05 }}>
-          Things I've<br />Built.
-        </h2>
+      <div className="build-head">
+        <div>
+          <p style={{ fontSize: '0.95rem', letterSpacing: '0.3em', color: 'var(--accent-ink)', textTransform: 'uppercase', fontWeight: 800, marginBottom: '1.2rem' }}>
+            03 — Build
+          </p>
+          <h2 style={{ fontSize: 'clamp(4.5rem, 8vw, 7.5rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.045em', lineHeight: 1.05 }}>
+            Things I've<br />Built.
+          </h2>
+        </div>
+
+        {/* 제목 옆의 장식 그림. 좁은 화면에서는 제목 아래로 내려간다. */}
+        <div className="build-head__art">
+          <ProductionLineArt />
+        </div>
 
         {/* 목록이 길어서, 어떤 프로젝트가 있는지 먼저 보여 주고 바로 갈 수 있게 한다. */}
-        <nav aria-label="프로젝트 바로가기">
+        <nav className="build-head__index" aria-label="프로젝트 바로가기">
           <ol className="build-index">
             {projects.map((project) => (
               <li key={project.id}>

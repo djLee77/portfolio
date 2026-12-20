@@ -1,0 +1,82 @@
+/* Build 섹션 제목 옆의 장식 그림. 상자는 윗면(--t), 왼쪽 앞면(--l), 오른쪽 앞면(--r) 세 면으로 그린다. */
+.production-line {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* 면과 같은 색의 굵은 선으로 모서리를 둥글린다. */
+.production-line__solid polygon {
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.production-line__top { fill: var(--t); stroke: var(--t); }
+.production-line__left { fill: var(--l); stroke: var(--l); }
+.production-line__right { fill: var(--r); stroke: var(--r); }
+
+.production-line__floor { --t: #e9edfb; --l: #dbe1f5; --r: #cfd6ef; }
+.production-line__machine { --t: #e1e7ff; --l: #bfcafc; --r: #a9b6f4; }
+.production-line__cap { --t: #d8f5eb; --l: #aee6d4; --r: #95d9c5; }
+.production-line__belt { --t: #4a5479; --l: #39426a; --r: #2f3759; }
+.production-line__work--blue { --t: #7790ff; --l: #4b67f0; --r: #3a54d6; }
+.production-line__work--coral { --t: #ffb199; --l: #ff8a6b; --r: #f07352; }
+.production-line__worker { --t: #ffdcae; --l: #ffc078; --r: #f5a858; }
+.production-line__head { fill: #ffc078; }
+.production-line__shadow { fill: rgba(60, 72, 140, 0.18); }
+
+/* 작업물은 5초마다 다음 작업물의 자리까지 움직인다. 첫 작업물은 나타나고 마지막 작업물은 벨트 끝에 닿기 전에 사라져, 끊김 없이 흐르는 것처럼 보인다. */
+.production-line__piece {
+  animation: production-line-move 5s linear infinite;
+}
+
+.production-line__piece--entering {
+  animation-name: production-line-enter;
+}
+
+.production-line__piece--leaving {
+  animation-name: production-line-leave;
+}
+
+@keyframes production-line-move {
+  to {
+    transform: translate(var(--step-x), var(--step-y));
+  }
+}
+
+@keyframes production-line-enter {
+  from {
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(var(--step-x), var(--step-y));
+  }
+}
+
+@keyframes production-line-leave {
+  40% {
+    opacity: 1;
+  }
+
+  62% {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--step-x), var(--step-y));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .production-line__piece {
+    animation: none;
+  }
+}

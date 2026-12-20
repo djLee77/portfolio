@@ -1,3 +1,16 @@
+/* 섹션 머리: 왼쪽에 제목, 오른쪽에 장식 그림, 그 아래에 프로젝트 바로가기 */
+.build-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(40vw, 500px));
+  align-items: center;
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  padding: 7rem 6vw 5rem;
+}
+
+.build-head__index {
+  grid-column: 1 / -1;
+}
+
 /* 제목 아래의 프로젝트 바로가기. 좁은 화면에서는 여러 줄로 접힌다. */
 .build-index {
   display: flex;
@@ -172,6 +185,15 @@
 }
 
 @media (max-width: 900px) {
+  .build-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .build-head__art {
+    max-width: 400px;
+    margin-top: 2rem;
+  }
+
   .build-item__main {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
