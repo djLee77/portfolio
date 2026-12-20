@@ -43,7 +43,8 @@ function mount({ reducedMotion = false, width = 880 } = {}) {
   const media = Object.assign(new EventTarget(), { matches: reducedMotion });
   const document = Object.assign(new EventTarget(), { hidden: false, createElement: () => new Element() });
   const watchers = [];
-  class Resize { observe() {} disconnect() { counts.disconnected++; } }
+  const resizers = [];
+  class Resize { constructor(callback) { resizers.push(callback); } observe() {} disconnect() { counts.disconnected++; } }
   class Intersection {
     constructor(callback) { this.callback = callback; watchers.push(this); }
     observe(target) { this.target = target; }
@@ -72,6 +73,8 @@ function mount({ reducedMotion = false, width = 880 } = {}) {
       }
     },
     setConstraint: on => { parts.blocked.checked = on; parts.blocked.dispatchEvent(new Event('change')); },
+    /** 데모가 놓인 칸의 폭이 바뀐 상황을 알린다. */
+    resize: width => { root.clientWidth = width; resizers.forEach(callback => callback([])); },
   };
   return demo;
 }
@@ -468,15 +471,38 @@ test('a role name is written on a block only while the block rests', () => {
   assert.deepEqual(roleLabels(demo), ['Main', 'Sub', 'Sub']);
 });
 
+test('a scene wider than its design width is enlarged as a whole', () => {
+  const usual = mount({ width: 880 });
+  assert.equal(usual.parts.scene.attributes.get('viewBox'), '0 0 880 483');
+  assert.equal(usual.parts.scene.style.height, '483px');
+  // 칸이 1500px이면 1000px짜리 그림을 그대로 두고 화면에서 키운다. 글자와 블록이 함께 커진다.
+  // 그때의 높이는 스타일이 정하므로(폭에 비례하되 화면 높이를 넘지 않게) 스크립트는 높이를 적지 않는다.
+  const large = mount({ width: 1500 });
+  assert.equal(large.parts.scene.attributes.get('viewBox'), '0 0 1000 483');
+  assert.equal(large.parts.scene.style.height, '');
+});
+
+test('the scene height follows the stylesheet again when the demo is resized across its design width', () => {
+  const demo = mount({ width: 1500 });
+  assert.equal(demo.parts.scene.style.height, '');
+  demo.resize(880);
+  assert.equal(demo.parts.scene.attributes.get('viewBox'), '0 0 880 483');
+  assert.equal(demo.parts.scene.style.height, '483px');
+  demo.resize(1200);
+  assert.equal(demo.parts.scene.attributes.get('viewBox'), '0 0 1000 483');
+  assert.equal(demo.parts.scene.style.height, '');
+});
+
 test('nothing is drawn outside the scene at any moment', () => {
   const layers = ['axis', 'equipment', 'rows', 'labels', 'readout'];
-  for (const width of [1000, 760, 759, 300, 260]) {
+  for (const width of [1500, 1000, 760, 759, 300, 260]) {
     for (const constraint of [true, false]) {
       const demo = mount({ width });
       demo.setConstraint(constraint);
       demo.show();
       demo.click(demo.parts.play);
-      const { height } = sceneSize(demo);
+      // 그림의 좌표는 장면(viewBox) 기준이다. 칸이 설계 폭보다 넓으면 둘은 다르다.
+      const { width: sceneWidth, height } = sceneSize(demo);
       for (let step = 0; step < 56; step++) {
         demo.run(0.5);
         const where = `width ${width} at ${step / 2}s`;
@@ -490,7 +516,7 @@ test('nothing is drawn outside the scene at any moment', () => {
           for (const [, x1, y1, x2, y2] of markup.matchAll(/<line x1="([^"]*)" y1="([^"]*)" x2="([^"]*)" y2="([^"]*)"/g)) { xs.push(Number(x1), Number(x2)); ys.push(Number(y1), Number(y2)); }
           for (const [, x, y, w, h] of markup.matchAll(/<rect [^>]*?x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)"/g)) { xs.push(Number(x), Number(x) + Number(w)); ys.push(Number(y), Number(y) + Number(h)); }
           assert.ok(xs.every(Number.isFinite) && ys.every(Number.isFinite), `${layer} has only numbers, ${where}`);
-          assert.ok(Math.min(...xs, 0) >= 0 && Math.max(...xs, 0) <= width, `${layer} stays inside sideways, ${where}: ${Math.min(...xs)}..${Math.max(...xs)}`);
+          assert.ok(Math.min(...xs, 0) >= 0 && Math.max(...xs, 0) <= sceneWidth, `${layer} stays inside sideways, ${where}: ${Math.min(...xs)}..${Math.max(...xs)}`);
           assert.ok(Math.min(...ys, 0) >= 0 && Math.max(...ys, 0) <= height, `${layer} stays inside vertically, ${where}: ${Math.min(...ys)}..${Math.max(...ys)}`);
         }
       }

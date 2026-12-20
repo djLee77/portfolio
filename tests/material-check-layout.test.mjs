@@ -21,7 +21,7 @@ const model = loadModule('materialCheckModel');
 const iso = loadModule('isometric');
 const L = loadModule('materialCheckLayout');
 const plant = L.plant;
-const widths = [240, 264, 300, 375, 619, 620, 760, 880, 1000, 1040];
+const widths = [240, 264, 300, 375, 619, 620, 760, 880, 1000, 1040, 1259, 1260, 1326, 1360, 1544, 1600];
 const layoutAt = width => L.createSceneLayout(width);
 const plain = value => JSON.parse(JSON.stringify(value));
 
@@ -82,9 +82,12 @@ test('the queue of workpieces, the stage and the material columns are stacked wi
     const layout = layoutAt(width);
     assert.ok(layout.stage.y >= 49, `the stage starts below the queue cards at ${width}`);
     const stageBottom = layout.stage.y + layout.stage.height;
+    const stageRight = layout.stage.x + layout.stage.width;
     assert.equal(layout.columns.length, model.materials.length);
     for (const column of layout.columns) {
-      assert.ok(column.y >= stageBottom, `columns start below the stage at ${width}: ${column.y} < ${stageBottom}`);
+      // 자재 칸은 장면 아래에 놓이거나, 아주 넓은 구도에서는 장면 오른쪽에 놓인다.
+      if (layout.beside) assert.ok(column.x >= stageRight, `columns start to the right of the stage at ${width}: ${column.x} < ${stageRight}`);
+      else assert.ok(column.y >= stageBottom, `columns start below the stage at ${width}: ${column.y} < ${stageBottom}`);
       assert.ok(column.x >= 0 && column.x + column.width <= layout.width);
     }
     assert.ok(Number.isInteger(layout.height) && Number.isInteger(layout.width));
@@ -92,7 +95,7 @@ test('the queue of workpieces, the stage and the material columns are stacked wi
 });
 
 test('on a wide scene the flow runs to the right and the second lane sits in front', () => {
-  for (const width of [620, 760, 880, 1000, 1040]) {
+  for (const width of [620, 760, 880, 1000, 1040, 1259, 1260, 1326, 1360, 1544, 1600]) {
     const layout = layoutAt(width);
     assert.equal(layout.mobile, false);
     for (const lane of [0, 1]) {
@@ -132,9 +135,39 @@ test('on a narrow scene the same plant is turned so that the flow runs down the 
 
 test('the height changes only where the stylesheet has a breakpoint', () => {
   const heightAt = width => layoutAt(width).height;
-  for (const width of [620, 700, 880, 1000, 1040]) assert.equal(heightAt(width), heightAt(620), `wide at ${width}`);
+  for (const width of [620, 700, 880, 1000, 1040, 1259]) assert.equal(heightAt(width), heightAt(620), `wide at ${width}`);
   for (const width of [240, 264, 296, 375, 480, 619]) assert.equal(heightAt(width), heightAt(619), `narrow at ${width}`);
+  for (const width of [1260, 1326, 1360, 1544, 1600, 2000]) assert.equal(heightAt(width), heightAt(1260), `columns beside the plant at ${width}`);
   assert.notEqual(heightAt(619), heightAt(620));
+  assert.ok(heightAt(1260) < heightAt(1259), 'the scene gets shorter when the columns move beside the plant');
+});
+
+test('from 1260px the material columns sit beside the plant instead of below it', () => {
+  // 1536px 폭의 화면(본문 약 1280px)에서도 공정 구역과 자재 칸이 한 화면에 들어오도록 정한 폭이다.
+  assert.equal(L.besideFrom, 1260);
+  assert.equal(layoutAt(1259).beside, false);
+  // 넓은 구도가 그려지는 가장 좁은 칸(620px)의 공정 구역과 자재 칸보다 좁아지지 않는다.
+  const narrowest = layoutAt(620);
+  for (const width of [1260, 1300, 1326, 1360, 1544, 1600, 2000]) {
+    const layout = layoutAt(width);
+    assert.equal(layout.beside, true);
+    assert.equal(layout.mobile, false);
+    assert.equal(layout.width, width, 'the scene is drawn at the width of its container');
+    const stageRight = layout.stage.x + layout.stage.width;
+    assert.ok(layout.stage.width >= narrowest.stage.width && stageRight < width, `the plant keeps the left part at ${width}: ${layout.stage.width}`);
+    // 폭이 넉넉하면 공정 구역이 절반 남짓을 쓴다.
+    if (width >= 1360) assert.ok(layout.stage.width >= width * 0.5, `the plant takes about half at ${width}: ${layout.stage.width}`);
+    layout.columns.forEach((column, index) => {
+      assert.equal(column.grid, false);
+      assert.ok(column.width >= narrowest.columns[0].width, `column ${index} is wide enough for a request card at ${width}: ${column.width}`);
+      assert.ok(column.x >= stageRight && column.x + column.width <= width - 4);
+      assert.ok(Math.abs(column.y - layout.stage.y) <= 8, 'columns start level with the plant');
+      if (index > 0) assert.ok(column.x >= layout.columns[index - 1].x + layout.columns[index - 1].width + 8, 'columns do not touch');
+    });
+    // 공정 구역과 자재 칸 가운데 더 긴 쪽이 장면의 높이를 정한다.
+    assert.ok(layout.height >= layout.stage.y + layout.stage.height);
+    assert.ok(layout.height >= layout.columns[0].y + 370);
+  }
 });
 
 test('a workpiece is placed by how far it has come along the flow', () => {
@@ -169,7 +202,7 @@ test('a workpiece is placed by how far it has come along the flow', () => {
 });
 
 test('each request card has a place for every unit it asks for', () => {
-  for (const width of [240, 375, 619, 620, 1000]) {
+  for (const width of [240, 375, 619, 620, 1000, 1260, 1360, 1544]) {
     const layout = layoutAt(width);
     for (const column of layout.columns) {
       for (let index = 0; index < 4; index++) {

@@ -77,7 +77,9 @@ export function initializeWorkerSelectionAnimation(root: HTMLDivElement): () => 
   function buildLayout() {
     layout = createWorkerSceneLayout(root.clientWidth, workers.length, jobs.length);
     svg.setAttribute('viewBox', `0 0 ${layout.width} ${layout.height}`);
-    svg.style.height = `${layout.height}px`;
+    // 칸이 설계 폭보다 넓으면 같은 그림을 통째로 키워 보여 준다. 그림의 좌표는 그대로이고,
+    // 그때의 높이는 스타일이 정한다(칸의 폭에 비례하되 화면 높이를 넘지 않게). 여기서 높이를 적으면 그 규칙을 덮어쓴다.
+    svg.style.height = layout.enlarged ? '' : `${layout.height}px`;
     // 바닥과 시각 눈금은 재생 중에 변하지 않는다.
     let axis = solid(layout, layout.floor, 'wk-floor');
     for (let hour = dayStart; hour <= dayEnd; hour++) {

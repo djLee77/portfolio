@@ -25,11 +25,35 @@ function declaredHeights(sheet, root, scene) {
   const narrow = sheet.match(new RegExp(`(?:^|\\})\\s*\\.${escaped(scene)}\\s*\\{[^}]*?\\bheight:\\s*(\\d+)px`));
   const wide = sheet.match(new RegExp(`@container\\s*\\(min-width:\\s*(\\d+)px\\)\\s*\\{\\s*\\.${escaped(scene)}\\s*\\{[^}]*?\\bheight:\\s*(\\d+)px`));
   const tight = sheet.match(new RegExp(`@container\\s*\\(max-width:\\s*(\\d+)px\\)\\s*\\{\\s*\\.${escaped(scene)}\\s*\\{[^}]*?\\bheight:\\s*(\\d+)px`));
+  // 컨테이너가 일정 폭을 넘을 때마다 적어 둔 높이를 모두 모은다: [기준 폭, 높이]
+  const bands = [...sheet.matchAll(new RegExp(`@container\\s*\\(min-width:\\s*(\\d+)px\\)\\s*\\{\\s*\\.${escaped(scene)}\\s*\\{[^}]*?\\bheight:\\s*(\\d+)px`, 'g'))]
+    .map(match => [Number(match[1]), Number(match[2])]);
+  // 설계 폭을 넘으면 장면을 통째로 키운다. 높이는 컨테이너 폭에 대한 비율(cqw)이되,
+  // 화면 높이에서 일정 분량을 뺀 값을 넘지 않고, 키우기 전의 높이보다 작아지지도 않는다.
+  const scaled = sheet.match(new RegExp(`@container\\s*\\(min-width:\\s*(\\d+)px\\)\\s*\\{\\s*\\.${escaped(scene)}\\s*\\{[^}]*?\\bheight:\\s*min\\(([\\d.]+)cqw,\\s*max\\((\\d+)px,\\s*calc\\(100svh - ([\\d.]+)rem\\)\\)\\)`));
   return {
     container, narrow: narrow && Number(narrow[1]), breakpoint: wide && Number(wide[1]), wide: wide && Number(wide[2]),
     tightBelow: tight && Number(tight[1]) + 1, tight: tight && Number(tight[2]),
+    bands, scaledFrom: scaled && Number(scaled[1]), scaledPercent: scaled && Number(scaled[2]),
+    scaledFloor: scaled && Number(scaled[3]), scaledReserve: scaled && Number(scaled[4]),
   };
 }
+
+test('the demos use the whole width of the content column', () => {
+  // 데모 카드나 데모에 폭 제한을 두면 넓은 화면에서 카드 오른쪽이 비어 버린다.
+  const rule = (sheet, selector) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // 규칙 앞에 주석이 붙어 있기도 하므로 주석을 걷어 내고 찾는다.
+    const match = sheet.replace(/\/\*[\s\S]*?\*\//g, '').match(new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`));
+    assert.ok(match, `${selector} has a rule`);
+    return match[1];
+  };
+  for (const [sheet, selector] of [['BuildSection', '.build-item__demo'], ['WorkerSelectionDemo', '.worker-demo'], ['MaterialCheckDemo', '.material-check-demo']]) {
+    const body = rule(css(sheet), selector);
+    assert.doesNotMatch(body, /max-width/, `${selector} is not capped`);
+    assert.doesNotMatch(body, /(?:^|[;\s])width:\s*(?!\s|100%)/, `${selector} has no fixed width`);
+  }
+});
 
 test('the worker demo reserves its scene height in the stylesheet', () => {
   const model = loadModule('workerSelectionModel');
@@ -48,6 +72,15 @@ test('the worker demo reserves its scene height in the stylesheet', () => {
   assert.equal(declared.tight, height(declared.tightBelow - 1));
   assert.equal(declared.tight, height(200));
   assert.notEqual(declared.tight, declared.narrow);
+  // 설계 폭을 넘으면 장면을 통째로 키운다. 그때의 높이는 폭에 비례하므로 비율로 적혀 있어야 한다.
+  assert.equal(declared.scaledFrom, layout.designWidth);
+  for (const width of [1000, 1200, 1544]) {
+    const scene = layout.createWorkerSceneLayout(width, model.workers.length, model.jobs.length);
+    assert.ok(Math.abs(scene.height * width / scene.width - declared.scaledPercent / 100 * width) < 0.01, `enlarged height at ${width}`);
+  }
+  // 화면이 낮으면 덜 키운다. 그래도 키우기 전의 높이보다 작아지지는 않는다.
+  assert.equal(declared.scaledFloor, height(layout.designWidth));
+  assert.ok(declared.scaledReserve > 0, 'the enlarged scene leaves room in the viewport for the controls above it');
 });
 
 test('the material demo reserves its scene height in the stylesheet', () => {
@@ -56,6 +89,12 @@ test('the material demo reserves its scene height in the stylesheet', () => {
   const height = width => layout.createSceneLayout(width).height;
   const declared = declaredHeights(css('MaterialCheckDemo'), 'material-check-demo', 'material-check-demo__scene');
   assert.equal(declared.container, true, 'the demo is a size container');
+  // 620px부터 넓은 구도, besideFrom부터는 자재 칸이 공정 구역 옆에 놓이는 구도다.
+  assert.deepEqual(declared.bands.map(([from]) => from), [620, layout.besideFrom]);
+  assert.equal(declared.bands[1][1], height(layout.besideFrom));
+  assert.equal(declared.bands[1][1], height(1600));
+  assert.equal(declared.bands[0][1], height(layout.besideFrom - 1));
+  assert.notEqual(declared.bands[0][1], declared.bands[1][1]);
   assert.equal(declared.breakpoint, 620);
   assert.equal(declared.wide, height(1000));
   assert.equal(declared.wide, height(620));

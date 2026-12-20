@@ -14,9 +14,7 @@
   --orange: #c9642a;
   color: var(--foreground);
   width: 100%;
-  max-width: 1000px;
   min-width: 0;
-  margin: 0 auto;
   font-size: 14px;
   /* 아래에서 장면 높이를 이 블록의 폭에 따라 정하기 위한 기준 */
   container-type: inline-size;
@@ -41,6 +39,10 @@
 }
 @container (min-width: 620px) {
   .material-check-demo__scene { height: 799px; }
+}
+/* 넓은 칸에서는 자재 칸이 공정 구역 옆에 놓여 장면이 짧아진다. */
+@container (min-width: 1260px) {
+  .material-check-demo__scene { height: 432px; }
 }
 .material-check-demo__scene text { fill: var(--foreground); font-family: inherit; font-weight: 500; font-size: 14px; }
 .material-check-demo__scene .ma-small { font-size: 12px; }

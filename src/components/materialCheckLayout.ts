@@ -73,6 +73,8 @@ export interface SceneLayout {
   height: number;
   /** 좁은 구도: 공정 구역을 돌려 흐름이 화면 아래로 내려가게 하고, 자재 칸을 위아래로 쌓는다. */
   mobile: boolean;
+  /** 넓은 구도 가운데서도 칸이 besideFrom 이상일 때: 자재 칸을 공정 구역 아래가 아니라 오른쪽에 둔다. */
+  beside: boolean;
   /** 입체로 그리는 공정 구역이 차지하는 화면 영역 */
   stage: { x: number; y: number; width: number; height: number };
   projection: Projection;
@@ -88,6 +90,15 @@ export const clamp = (value: number) => Math.max(0, Math.min(1, value));
 export const ease = (value: number) => { const t = clamp(value); return t * t * (3 - 2 * t); };
 export const lerp = (from: number, to: number, progress: number) => from + (to - from) * progress;
 
+/** 이 폭부터는 자재 칸을 공정 구역의 오른쪽에 둔다. 장면이 낮아져 공정 구역과 자재 칸이 한 화면에 들어온다.
+ *  1536px 폭의 화면(본문 약 1280px)이 여기에 들도록 정했다. 이보다 좁으면 공정 구역(620px)이나
+ *  자재 칸(194px)이 넓은 구도의 가장 좁은 경우보다 좁아진다.
+ *  MaterialCheckDemo.css의 컨테이너 기준과 같아야 하며, 테스트가 확인한다. */
+export const besideFrom = 1260;
+/** 자재 칸 사이의 간격과, 옆으로 놓인 자재 칸 하나의 최소 폭(요청 카드의 글자와 수량 칸이 들어가는 폭) */
+const columnGap = 12;
+const minColumnWidth = 194;
+
 const cos30 = Math.cos(Math.PI / 6);
 const flowSpan = plant.floor.f1 - plant.floor.f0;
 const depthSpan = plant.floor.d1 - plant.floor.d0;
@@ -98,6 +109,9 @@ const beltMiddle = (lane: number) => (plant.lanes[lane].belt[0] + plant.lanes[la
 export function createSceneLayout(containerWidth: number): SceneLayout {
   const width = Math.max(240, Math.round(containerWidth));
   const mobile = width < 620;
+  const beside = width >= besideFrom;
+  // 공정 구역이 쓰는 가로 폭. 자재 칸이 옆에 놓일 때는 왼쪽 절반 남짓만 쓰되, 자재 칸 세 개의 최소 폭은 남긴다.
+  const plantWidth = beside ? Math.min(Math.round(width * 0.54), width - (minColumnWidth * 3 + columnGap * 2 + 16)) : width;
   let projection: Projection;
   let stageHeight: number;
   if (mobile) {
@@ -123,7 +137,7 @@ export function createSceneLayout(containerWidth: number): SceneLayout {
     const room = 6;
     const top = 44;
     const drop = 0.4;
-    const inner = width - pad * 2;
+    const inner = plantWidth - pad * 2;
     const depthRun = depthSpan * cos30;
     // 흐름 방향의 가로 길이는 칸의 폭에서 나온다. 아래로 내려가는 정도는 고정해, 폭이 달라져도 높이가 변하지 않게 한다.
     const run = Math.min(1.15, (inner - room * 2 - depthRun) / flowSpan);
@@ -135,26 +149,30 @@ export function createSceneLayout(containerWidth: number): SceneLayout {
     };
     stageHeight = Math.ceil(top + plant.floor.f1 * drop + plant.floor.d1 * 0.5 + plant.floor.thickness + 4);
   }
-  const stage = { x: 0, y: stageTop, width, height: stageHeight };
+  const stage = { x: 0, y: stageTop, width: plantWidth, height: stageHeight };
   const scene = { mobile, projection };
   const onBelt = (flow: number, lane: number) => plantPoint(scene, flow, beltMiddle(lane), plant.beltHeight);
   const lanes = plant.lanes.map((_, lane) => lane);
   const machines = plant.stations.map(station => lanes.map(lane => onBelt(station, lane)));
 
   const stageBottom = stageTop + stageHeight;
-  const columnWidth = mobile ? width - 8 : (width - 40) / 3;
+  const columnHeight = 370;
+  // 자재 칸 세 개가 놓이는 가로 범위: 공정 구역 아래의 전체 폭이거나, 공정 구역 오른쪽의 남은 폭이다.
+  const columnsLeft = beside ? plantWidth + 8 : 8;
+  const columnWidth = mobile ? width - 8 : (width - columnsLeft - 8 - columnGap * 2) / 3;
   const columns = [0, 1, 2].map(index => ({
-    x: mobile ? 4 : 8 + index * (columnWidth + 12),
+    x: mobile ? 4 : columnsLeft + index * (columnWidth + columnGap),
     // 좁은 구도에서는 장면과 자재 칸 사이에 가동 현황 한 줄이 들어간다.
-    y: mobile ? stageBottom + 30 + index * 262 : stageBottom + 12,
+    y: mobile ? stageBottom + 30 + index * 262 : beside ? stageTop : stageBottom + 12,
     width: columnWidth,
     grid: mobile,
   }));
   return {
-    width, mobile, stage, projection, machines, columns,
+    width, mobile, beside, stage, projection, machines, columns,
     entries: lanes.map(lane => onBelt(plant.flowStart, lane)),
     exits: lanes.map(lane => onBelt(plant.flowEnd, lane)),
-    height: columns.at(-1)!.y + (mobile ? 252 : 376),
+    // 옆으로 놓일 때는 공정 구역과 자재 칸 가운데 더 긴 쪽이 높이를 정한다.
+    height: beside ? Math.max(stageBottom, stageTop + columnHeight) + 6 : columns.at(-1)!.y + (mobile ? 252 : columnHeight + 6),
   };
 }
 

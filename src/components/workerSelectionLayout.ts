@@ -44,8 +44,12 @@ export interface RosterLayout {
 }
 
 export interface WorkerSceneLayout {
+  /** 장면을 그리는 좌표의 크기. 칸이 설계 폭보다 넓어도 설계 폭을 넘지 않는다. */
   width: number;
   height: number;
+  /** 칸이 설계 폭보다 넓어, 설계 폭으로 그린 장면을 화면에서 키워 보여 주는 경우다.
+   *  얼마나 키울지는 스타일이 정한다: 칸의 폭에 비례하되 화면 높이를 넘지 않게 한다. */
+  enlarged: boolean;
   /** 좁은 구도: 작업 카드를 위아래로 쌓고, 작업자의 상태는 장면 아래 목록에 적는다. */
   compact: boolean;
   /** 장면 가장자리의 안쪽 여백 */
@@ -69,6 +73,9 @@ export interface WorkerSceneLayout {
 export const hourUnit = 60;
 /** 이 폭부터 넓은 구도를 쓴다. WorkerSelectionDemo.css의 컨테이너 기준과 같아야 하며, 테스트가 확인한다. */
 export const wideFrom = 760;
+/** 이 폭까지는 칸의 폭에 맞춰 장면을 새로 짜고, 그보다 넓은 칸에서는 이 폭으로 짠 장면을 통째로 키운다.
+ *  넓은 칸을 가로로만 늘리면 레인이 납작하게 누워 버리기 때문이다. WorkerSelectionDemo.css가 같은 값을 쓴다. */
+export const designWidth = 1000;
 /** 구간 목록에서 칸 사이의 간격 */
 export const chipGap = 6;
 /** 한 작업자의 구간 목록에 들어갈 수 있는 최대 칸 수(기존 작업 1 + Sub 조각 2) */
@@ -146,7 +153,8 @@ const narrow: Composition = {
 
 
 export function createWorkerSceneLayout(containerWidth: number, workerCount: number, jobCount: number): WorkerSceneLayout {
-  const width = Math.max(260, Math.round(containerWidth));
+  const width = Math.min(designWidth, Math.max(260, Math.round(containerWidth)));
+  const enlarged = containerWidth > designWidth;
   const compact = width < wideFrom;
   const c = compact ? narrow : wide;
   const { pad, metrics } = c;
@@ -211,7 +219,7 @@ export function createWorkerSceneLayout(containerWidth: number, workerCount: num
   const readoutY = roster ? roster.y + rosterRowHeight * workerCount + 10 : stageBottom - 54;
 
   return {
-    width, compact, pad, jobCards, stage, projection, metrics, floor, machines, roster,
+    width, enlarged, compact, pad, jobCards, stage, projection, metrics, floor, machines, roster,
     readoutY, chipWidth, chipsPerRow,
     // 칸이 한 줄에 다 못 들어가면 줄을 늘린다.
     height: readoutY + 24 + Math.ceil(maxChips / chipsPerRow) * 28 + pad,

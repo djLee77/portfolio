@@ -103,7 +103,7 @@ test('phase boundaries remain usable for step navigation', () => {
 });
 
 test('all material cards fit and do not overlap on desktop and narrow screens', () => {
-  for (const width of [240, 264, 375, 619, 620, 880, 1040]) {
+  for (const width of [240, 264, 375, 619, 620, 880, 1040, 1260, 1360, 1544]) {
     const layout = geometry.createSceneLayout(width);
     const cards = layout.columns.flatMap(column => [0, 1, 2, 3].map(index => geometry.cardPosition(column, index)));
     for (const card of cards) {
@@ -438,7 +438,7 @@ test('a lane name is not written where the name tag of an entering workpiece goe
 
 test('nothing in the material demo is drawn outside the scene at any moment', () => {
   const layers = ['environment', 'plant', 'materials', 'flight', 'labels'];
-  for (const width of [1000, 620, 619, 264, 240]) {
+  for (const width of [1544, 1360, 1260, 1000, 620, 619, 264, 240]) {
     const demo = mountMaterial({ width });
     const [, , , height] = demo.parts.scene.attributes.get('viewBox').split(' ').map(Number);
     demo.click(demo.parts.play);

@@ -54,6 +54,24 @@ test('the scene uses the wide composition from 760px', () => {
   assert.equal(layoutAt(100).width, 260, 'a very narrow container still gets a drawable scene');
 });
 
+test('above its design width the scene keeps its composition and is enlarged as a whole', () => {
+  assert.equal(L.designWidth, 1000);
+  for (const width of [260, 300, 759, 760, 1000]) {
+    const layout = layoutAt(width);
+    assert.equal(layout.enlarged, false, `no enlargement at ${width}`);
+    assert.equal(layout.width, width);
+  }
+  const base = layoutAt(1000);
+  for (const width of [1001, 1200, 1544, 2000]) {
+    const layout = layoutAt(width);
+    // 장면은 설계 폭(1000) 그대로 그리고, 화면에서는 통째로 키워 보여 준다. 얼마나 키울지는 스타일이 정한다.
+    assert.equal(layout.width, 1000, `drawn at the design width at ${width}`);
+    assert.equal(layout.enlarged, true);
+    assert.equal(layout.height, base.height);
+    assert.deepEqual(JSON.parse(JSON.stringify(layout.projection)), JSON.parse(JSON.stringify(base.projection)));
+  }
+});
+
 test('the projection keeps the top, left and right faces of every box in view', () => {
   for (const width of widths) {
     const { projection } = layoutAt(width);

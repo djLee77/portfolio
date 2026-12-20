@@ -163,10 +163,9 @@
   color: var(--text-secondary);
 }
 
-/* 데모는 글 아래에서 두 칸 너비를 모두 써서 넓게 보여 준다.
+/* 데모는 글 아래에서 본문 폭을 모두 써서 넓게 보여 준다. 폭에 제한을 두면 넓은 화면에서 오른쪽이 빈다.
    기간·역할 칸은 위쪽 격자 안에서만 따라오므로 데모 위로 넘어오지 않는다. */
 .build-item__demo {
-  max-width: 66rem;
   margin-top: clamp(1.5rem, 3vw, 2.5rem);
   padding: clamp(1rem, 2.5vw, 1.75rem);
   border-radius: var(--radius-card);
