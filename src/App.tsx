@@ -1,4 +1,5 @@
 import { ThinkSection }   from './components/ThinkSection';
+import { AboutSection }   from './components/AboutSection';
 import { BuildSection }   from './components/BuildSection';
 import { WriteSection }   from './components/WriteSection';
 import { ConnectSection } from './components/ConnectSection';
@@ -16,6 +17,7 @@ function App() {
       <main style={{ position: 'relative' }}>
         <ParallaxBackground />
         <ThinkSection />
+        <AboutSection />
         <BuildSection />
         <WriteSection />
         <ConnectSection />

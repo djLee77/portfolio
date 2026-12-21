@@ -1,0 +1,47 @@
+/* 첫 화면의 계획판. 색과 그리는 방식은 아래 데모들과 같다: 상자의 윗면(--t), 왼쪽 앞면(--l), 오른쪽 앞면(--r). */
+.hero-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hero-board .hb-solid polygon { stroke-width: 1; stroke-linejoin: round; }
+.hero-board .hb-top { fill: var(--t); stroke: var(--t); }
+.hero-board .hb-left { fill: var(--l); stroke: var(--l); }
+.hero-board .hb-right { fill: var(--r); stroke: var(--r); }
+.hero-board .hb-floor { --t: #e9edfb; --l: #dbe1f5; --r: #cfd6ef; }
+.hero-board .hb-lane { fill: #ffffff; }
+.hero-board .hb-groove { stroke: #edf0f8; stroke-width: 1; }
+.hero-board .hb-shadow { fill: rgba(40, 52, 120, 0.17); filter: blur(16px); }
+.hero-board .hb-o-A { --t: #8ea2ff; --l: #5b76f5; --r: #445fe0; }
+.hero-board .hb-o-B { --t: #c3b0fb; --l: #9a78ec; --r: #8261d8; }
+.hero-board .hb-o-C { --t: #8bdcc3; --l: #4fbe9f; --r: #3ba689; }
+.hero-board .hb-o-D { --t: #ffd6a0; --l: #ffb45e; --r: #ef9c42; }
+
+/* 아직 시작하지 않은 일은 옅게 보이고, 시계가 지나가면 채워진다. */
+.hero-board__job {
+  opacity: 0.36;
+  transition: opacity 0.5s ease;
+}
+.hero-board__job[data-started='true'] {
+  opacity: 1;
+}
+
+/* 화면이 열리면 블록이 이른 것부터 하나씩 내려앉는다. */
+.hero-board__drop {
+  animation: hero-board-drop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 70ms + 250ms);
+}
+@keyframes hero-board-drop {
+  from { opacity: 0; transform: translateY(-18px); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero-board .hb-cursor line { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
+.hero-board .hb-cursor polygon { fill: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-board__drop { animation: none; }
+  .hero-board__job { transition: none; }
+}
