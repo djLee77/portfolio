@@ -58,7 +58,7 @@ test('gives every project enough detail to read on its own', () => {
 });
 
 test('attaches a visual only to the projects that have one', () => {
-  assert.deepEqual(projects.map(project => project.detail ?? null), [null, null, null, 'workerSelection', 'materialDemo']);
+  assert.deepEqual(projects.map(project => project.detail ?? null), [null, null, 'bottleneck', 'workerSelection', 'materialDemo']);
 });
 
 test('gives every project an address that stays the same when the order changes', () => {

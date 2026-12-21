@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { BottleneckDemo } from './BottleneckDemo';
 import { MaterialCheckDemo } from './MaterialCheckDemo';
 import { ProductionLineArt } from './ProductionLineArt';
 import { WorkerSelectionDemo } from './WorkerSelectionDemo';
@@ -77,7 +78,7 @@ export function BuildSection() {
 
               {project.detail && (
                 <div className="build-item__demo">
-                  {project.detail === 'workerSelection' ? <WorkerSelectionDemo /> : <MaterialCheckDemo />}
+                  {project.detail === 'workerSelection' ? <WorkerSelectionDemo /> : project.detail === 'bottleneck' ? <BottleneckDemo /> : <MaterialCheckDemo />}
                 </div>
               )}
             </motion.div>

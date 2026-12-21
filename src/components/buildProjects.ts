@@ -14,7 +14,7 @@ export interface BuildProject {
   readonly tech: readonly string[];
   readonly achievements: readonly string[];
   /** 항목 아래에 붙는 데모. 번호와 따로 두어 순서가 바뀌어도 어긋나지 않게 한다. */
-  readonly detail?: 'workerSelection' | 'materialDemo';
+  readonly detail?: 'workerSelection' | 'materialDemo' | 'bottleneck';
 }
 
 export const projects: readonly BuildProject[] = [
@@ -53,6 +53,7 @@ export const projects: readonly BuildProject[] = [
   {
     id: 'hanwha-parts-poc',
     num: '03',
+    detail: 'bottleneck',
     company: 'VMS Solutions',
     period: '2026.09 — 2026.10',
     title: '한화에어로스페이스 부품조립 SF계획시스템 PoC',

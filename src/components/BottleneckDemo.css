@@ -1,0 +1,186 @@
+/* 병목과 지연 사유 데모(한화 부품조립 PoC). 색은 이 블록 안에서만 쓰고, 사이트 공통 값(index.css)에서 가져온다. */
+.bottleneck-demo {
+  --bn-fg: var(--text-primary);
+  --bn-muted: var(--text-muted);
+  --bn-hot: #b8431f;
+  --bn-ok: #11775f;
+  /* 장면 위에 놓인 글자의 테두리. 장면 바탕과 같은 색이어야 글자 뒤의 선이 가려진다. */
+  --bn-halo: #f1f4fe;
+  color: var(--bn-fg);
+  width: 100%;
+  min-width: 0;
+  font-size: 14px;
+  container-type: inline-size;
+}
+
+.bottleneck-demo__heading h4 { font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 700; line-height: 1.5; margin: 0 0 .35rem; }
+.bottleneck-demo__heading p { color: var(--bn-muted); font-size: .875rem; line-height: 1.6; }
+
+.bottleneck-demo__controls { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1.2rem; }
+.bottleneck-demo__controls button { min-height: 44px; padding: .65rem 1.1rem; border: 0; border-radius: var(--radius-control); background: var(--surface); color: var(--bn-fg); font: inherit; font-weight: 700; cursor: pointer; }
+.bottleneck-demo__controls .bottleneck-demo__play { min-width: 6.5rem; background: var(--accent); color: #fff; }
+.bottleneck-demo__controls button:disabled { opacity: .45; cursor: default; }
+.bottleneck-demo button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.bottleneck-demo__stages { display: flex; flex-wrap: wrap; list-style: none; gap: 0 .9rem; margin: .9rem 0 .2rem; padding: 0; counter-reset: bn-stage; }
+.bottleneck-demo__stages li { counter-increment: bn-stage; }
+.bottleneck-demo__stages button { min-height: 40px; padding: .3rem 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--bn-muted); font: inherit; font-size: .875rem; cursor: pointer; }
+.bottleneck-demo__stages button::before { content: counter(bn-stage) '. '; }
+.bottleneck-demo__stages button:hover { color: var(--bn-fg); }
+.bottleneck-demo__stages [aria-current=step] { color: var(--accent-ink); border-bottom-color: var(--accent); font-weight: 700; }
+
+/* 설명 문구. 단계마다 길이가 달라도 아래가 밀리지 않도록, 가장 긴 문구의 높이를 미리 잡아 둔다. */
+.bottleneck-demo__caption { display: grid; margin: .6rem 0 1rem; padding: .8rem 1rem; border-radius: var(--radius-control); background: var(--surface-soft); font-size: .875rem; line-height: 1.6; }
+.bottleneck-demo__caption > *, .bottleneck-demo__sizer > * { grid-area: 1 / 1; min-width: 0; }
+.bottleneck-demo__sizer { display: grid; visibility: hidden; }
+
+/* 장면이 놓이는 자리. 장면의 높이를 이 자리의 폭에 따라 정한다. */
+.bottleneck-demo__stage {
+  container: bn-stage / inline-size;
+}
+
+/* 장면의 높이는 스크립트가 폭을 잰 뒤에 그림을 그린다. 그 전에 브라우저가 스크롤 위치를 잡아도 어긋나지 않도록
+   배치 코드(bottleneckLayout.ts)가 내는 높이를 미리 적어 둔다. 두 값이 같은지는 테스트가 확인한다. */
+.bottleneck-demo__scene {
+  display: block;
+  width: 100%;
+  height: 215px;
+  overflow: visible;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f4f6ff, #eef2fd);
+}
+@container bn-stage (min-width: 640px) {
+  .bottleneck-demo__scene { height: 241px; }
+}
+@container bn-stage (min-width: 900px) {
+  .bottleneck-demo__scene { height: 277px; }
+}
+@container bn-stage (min-width: 1200px) {
+  .bottleneck-demo__scene { height: 312px; }
+}
+@container bn-stage (min-width: 1400px) {
+  .bottleneck-demo__scene { height: 348px; }
+}
+
+.bottleneck-demo__scene text { fill: var(--bn-fg); font-family: inherit; font-size: 12px; font-weight: 500; }
+.bottleneck-demo__scene .bn-b { font-weight: 700; }
+.bottleneck-demo__scene .bn-rule { fill: var(--bn-muted); }
+.bottleneck-demo__scene .bn-tick { fill: var(--bn-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.bottleneck-demo__scene .bn-on { fill: #fff; font-size: 11px; font-weight: 700; pointer-events: none; }
+.bottleneck-demo__scene .bn-label { paint-order: stroke; stroke: var(--bn-halo); stroke-width: 3px; stroke-linejoin: round; transition: fill .3s; }
+.bottleneck-demo__scene .bn-label.is-hot, .bottleneck-demo__scene .bn-label.is-hot .bn-rule { fill: var(--bn-hot); }
+.bottleneck-demo__scene .bn-tag { fill: var(--bn-hot); font-size: 11px; font-weight: 700; opacity: 0; transition: opacity .3s; }
+.bottleneck-demo__scene .bn-tag.is-shown { opacity: 1; }
+
+/* 상자의 세 면: 윗면(--t), 왼쪽 앞면(--l), 오른쪽 앞면(--r). 면 사이에 틈이 보이지 않게 같은 색 선을 두른다. */
+.bottleneck-demo__scene .bn-solid polygon { stroke-width: 1; stroke-linejoin: round; }
+.bottleneck-demo__scene .bn-top { fill: var(--t); stroke: var(--t); }
+.bottleneck-demo__scene .bn-left { fill: var(--l); stroke: var(--l); }
+.bottleneck-demo__scene .bn-right { fill: var(--r); stroke: var(--r); }
+.bottleneck-demo__scene .bn-floor { --t: #e9edfb; --l: #dbe1f5; --r: #cfd6ef; }
+.bottleneck-demo__scene .bn-row { fill: #ffffff; }
+.bottleneck-demo__scene .bn-row--queue { fill: #f6f7fd; }
+.bottleneck-demo__scene .bn-break { fill: rgba(96, 108, 160, .13); }
+.bottleneck-demo__scene .bn-groove { stroke: #dfe4f4; stroke-width: 1; }
+.bn-o-A { --t: #8ea2ff; --l: #5b76f5; --r: #445fe0; }
+.bn-o-B { --t: #c3b0fb; --l: #9a78ec; --r: #8261d8; }
+.bn-o-C { --t: #8bdcc3; --l: #4fbe9f; --r: #3ba689; }
+.bn-o-D { --t: #ffd6a0; --l: #ffb45e; --r: #ef9c42; }
+.bottleneck-demo__scene .bn-queue { --t: #ffd9cd; --l: #ffbda9; --r: #f7a892; transition: --t .3s; }
+.bottleneck-demo__scene .bn-queue.is-hot { --t: #ffc2b0; --l: #ff9b80; --r: #f0876b; }
+.bottleneck-demo__scene .bn-seg--wait { --t: #ffe1d7; --l: #ffc7b6; --r: #f7b5a2; }
+.bottleneck-demo__scene .bn-seg--calendar { --t: #dfe4f2; --l: #c9d0e6; --r: #bac2db; }
+
+/* 시계가 지나가면 나타난다. 지연 시간은 화면 코드가 시각에 맞춰 적는다. */
+.bottleneck-demo__scene .bn-reveal { opacity: 0; transform: translateY(-7px); transition: opacity .35s ease, transform .35s ease; }
+.bottleneck-demo__scene .bn-reveal.is-shown { opacity: 1; transform: none; }
+
+.bottleneck-demo__scene .bn-flag line { stroke: var(--r); stroke-width: 1.6; stroke-linecap: round; }
+.bottleneck-demo__scene .bn-flag polygon { fill: var(--l); }
+.bottleneck-demo__scene .bn-finish { opacity: 0; transition: opacity .4s; }
+.bottleneck-demo__scene .bn-finish.is-shown { opacity: 1; }
+.bottleneck-demo__scene .bn-late { stroke: #f2613f; stroke-width: 3; stroke-linecap: round; }
+.bottleneck-demo__scene .bn-pin { stroke: #fff; stroke-width: 1.5; }
+.bottleneck-demo__scene .bn-pin.is-ok { fill: #2fb08a; }
+.bottleneck-demo__scene .bn-pin.is-late { fill: #f2613f; }
+
+.bottleneck-demo__scene .bn-cursor { transition-property: transform, opacity; transition-timing-function: linear, ease; }
+.bottleneck-demo__scene .bn-cursor line { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.bottleneck-demo__scene .bn-cursor polygon { fill: var(--accent); }
+.bottleneck-demo__scene .bn-cursor.is-done { opacity: 0; }
+
+.bottleneck-demo__legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; margin-top: .8rem; padding: 0; list-style: none; color: var(--bn-muted); font-size: .8125rem; }
+.bottleneck-demo__legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.bottleneck-demo__key { flex-shrink: 0; width: 16px; height: 12px; border-radius: 3px; }
+.bottleneck-demo__key--work { background: linear-gradient(90deg, #5b76f5 0 25%, #9a78ec 25% 50%, #4fbe9f 50% 75%, #ffb45e 75%); }
+.bottleneck-demo__key--queue { background: #ffbda9; }
+.bottleneck-demo__key--wait { background: #ffe1d7; border: 1px solid #f7b5a2; }
+.bottleneck-demo__key--calendar { background: #c9d0e6; }
+.bottleneck-demo__key--flag { width: 10px; background: #5b76f5; clip-path: polygon(0 0, 100% 30%, 0 60%, 0 100%, 12% 100%, 12% 0); }
+.bottleneck-demo__key--late { height: 4px; border-radius: 2px; background: #f2613f; }
+
+/* 분석 결과 세 장: 설비별 대기, 주문별 결과, 지연 시간 분해. 폭이 되는 만큼 옆으로 나란히 놓인다. */
+.bottleneck-demo__panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .9rem; margin-top: 1.1rem; }
+/* 카드 안의 배치는 카드의 폭에 따라 정한다. */
+.bn-card { container-type: inline-size; min-width: 0; padding: 1rem 1.1rem 1.1rem; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.bn-card h5 { margin: 0 0 .7rem; color: var(--bn-muted); font-size: .8125rem; font-weight: 700; letter-spacing: .02em; }
+/* 제 차례가 오기 전에는 제목만 보인다. 자리는 처음부터 잡혀 있어서 내용이 나타나도 아래가 밀리지 않는다. */
+.bn-card > :not(h5) { transition: opacity .45s ease; }
+.bn-card[data-on='false'] > :not(h5) { opacity: 0; visibility: hidden; }
+.bn-card ul, .bn-card ol { margin: 0; padding: 0; list-style: none; }
+
+.bn-machines { display: grid; gap: .75rem; }
+.bn-machines li { display: grid; gap: .3rem; }
+.bn-machines__name { display: flex; align-items: baseline; gap: .45rem; font-weight: 700; }
+.bn-machines__name small { color: var(--bn-muted); font-size: .75rem; font-weight: 600; }
+.bn-machines__name em { margin-left: auto; padding: 0 .5rem; border-radius: 999px; background: #ffe7df; color: var(--bn-hot); font-size: .75rem; font-style: normal; font-weight: 700; }
+.bn-machines__value { color: var(--bn-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.bn-machines .is-hot .bn-machines__value { color: var(--bn-hot); font-weight: 600; }
+.bn-bar { display: block; height: 10px; border-radius: 5px; background: var(--surface-soft); overflow: hidden; }
+.bn-bar i { display: block; height: 100%; min-width: 2px; border-radius: 5px; background: #c3cbe6; transform-origin: 0 50%; transition: transform .7s ease .15s; }
+.bn-machines .is-hot .bn-bar i { background: #ff9b80; }
+.bn-card[data-on='false'] .bn-bar i { transform: scaleX(0); }
+
+.bn-orders { display: grid; gap: .35rem; }
+.bn-orders li > * { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .15rem .55rem; width: 100%; padding: .45rem .55rem; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; }
+.bn-orders button { cursor: pointer; }
+.bn-orders button:hover { background: var(--surface-soft); }
+.bn-orders button[aria-pressed='true'] { background: var(--surface-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.bn-dot { width: 12px; height: 12px; border-radius: 4px; background: var(--l); }
+.bn-orders__name { font-weight: 700; }
+.bn-orders__times { grid-column: 2 / 3; grid-row: 2; color: var(--bn-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.bn-status { grid-column: 3; grid-row: 1; padding: 0 .5rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bn-status.is-ok { background: #dff5ed; color: var(--bn-ok); }
+.bn-status.is-late { background: #ffe7df; color: var(--bn-hot); }
+.bn-orders__cause { grid-column: 2 / 4; grid-row: 3; color: var(--bn-muted); font-size: .8125rem; line-height: 1.5; transition: opacity .45s ease; }
+.bn-orders__cause[data-on='false'] { opacity: 0; visibility: hidden; }
+.bn-orders__cause strong { margin-right: .4rem; color: var(--bn-hot); font-weight: 700; }
+/* 카드가 넓으면 완료·납기 시각을 이름 옆에 적어 줄을 하나 줄인다. */
+@container (min-width: 23rem) {
+  .bn-orders li > * { grid-template-columns: auto auto 1fr auto; }
+  .bn-orders__times { grid-column: 3; grid-row: 1; }
+  .bn-status { grid-column: 4; }
+  .bn-orders__cause { grid-column: 2 / 5; grid-row: 2; }
+}
+
+/* 지연 시간 분해: 단계마다 앞 단계가 끝난 자리에서 막대가 시작한다. 점선은 납기까지 주어진 시간이다. */
+.bn-fall { display: grid; gap: .5rem; min-height: 7.4rem; align-content: start; }
+.bn-fall li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 3.9em; align-items: center; gap: .5rem; font-size: .8125rem; }
+.bn-fall__label { font-weight: 600; }
+.bn-fall__track { position: relative; height: 16px; border-radius: 5px; background: var(--surface-soft); }
+.bn-fall__bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; transform-origin: 0 50%; transition: transform .5s ease; transition-delay: calc(var(--i) * .28s + .2s); }
+.bn-fall__bar--required { background: #8ea2ff; }
+.bn-fall__bar--wait { background: #ff9b80; }
+.bn-fall__bar--calendar { background: #b3bcd8; }
+.bn-card[data-on='false'] .bn-fall__bar { transform: scaleX(0); transition-delay: 0s; }
+.bn-fall__due { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--bn-fg); opacity: .55; }
+.bn-fall__hours { color: var(--bn-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.bn-fall__sum { margin-top: .8rem; color: var(--bn-muted); font-size: .8125rem; line-height: 1.6; }
+.bn-fall__sum strong { color: var(--bn-hot); font-weight: 700; }
+
+.bottleneck-demo__disclosure { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--bn-muted); font-size: .8125rem; line-height: 1.7; }
+
+/* 움직임을 줄인 환경에서는 결과를 바로 보여 준다. */
+@media (prefers-reduced-motion: reduce) {
+  .bottleneck-demo *, .bottleneck-demo *::before { transition: none !important; }
+}
