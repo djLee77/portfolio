@@ -1,23 +1,27 @@
-/* 첫 화면(명함 지갑) 뒤의 책상. 무대 전체를 덮고, 지갑과 글보다 뒤에 놓인다. */
+/* 첫 화면(명함 지갑) 뒤의 책상. 무대 전체를 덮고, 지갑과 글보다 뒤에 놓인다.
+   물건의 크기와 자리는 모두 명함에서 나온다: 크기는 명함의 긴 변(--u)의 몇 배인지로, 자리는 지갑의 가장자리(--wx, --wy)에서 얼마나 떨어졌는지로 정한다.
+   그래서 화면이 달라져도 같은 책상이고, 화면은 그 책상을 내다보는 창이 된다. */
 .desk {
   position: absolute;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  /* 다른 물건의 자리를 정하는 데 쓰는 크기들 */
-  --plant: clamp(160px, min(16vw, 30svh), 290px);
-  --side: clamp(104px, 9vw, 160px);
-  --notebook: clamp(150px, 13vw, 240px);
+  /* 명함의 긴 변 */
+  --u: var(--card-w);
+  /* 지갑의 가운데에서 옆 가장자리, 위아래 가장자리까지 */
+  --wx: calc(var(--card-w) / 2 + 1.3rem);
+  --wy: calc(var(--card-h) / 2 + 1.2rem);
+  /* 무대의 가운데(상단 바를 뺀 나머지의 가운데). 지갑의 가운데이기도 하다. */
+  --cy: calc(50% + var(--nav-height) / 2);
 }
 
 /* 물건 하나. 무대가 적는 --drift(구간을 내린 정도, 0~1)에 따라 저마다의 거리(--dx, --dy)만큼 밀려난다.
-   무대가 그 값을 적지 않는 환경(움직임을 줄이도록 한 설정)에서는 0으로 남아 제자리에 있다. */
+   스크롤할 때마다 그림자를 다시 그리지 않도록 물건마다 따로 그려 두고 옮기기만 한다. */
 .desk__item {
   position: absolute;
   transform: translate(calc(var(--drift, 0) * var(--dx)), calc(var(--drift, 0) * var(--dy))) rotate(var(--turn, 0deg));
-  filter: drop-shadow(0 16px 18px rgba(40, 52, 120, 0.13));
-  /* 스크롤할 때마다 그림자를 다시 그리지 않도록 물건마다 따로 그려 두고 옮기기만 한다. */
+  filter: drop-shadow(0 calc(var(--u) * 0.02) calc(var(--u) * 0.028) rgba(40, 52, 120, 0.22));
   will-change: transform;
 }
 
@@ -28,146 +32,120 @@
   overflow: visible;
 }
 
-/* 지갑이 놓이는 매트. 무대의 가운데(상단 바를 뺀 나머지의 가운데)에 지갑보다 조금 크게 깔린다.
-   좌우로는 섹션 표시(01 — Think)가 놓이는 자리만큼, 위아래로는 상단 바만큼 물러나서 그 글자들과 테두리가 겹치지 않는다. */
-.desk__item--mat {
-  top: calc(50% + var(--nav-height) / 2);
-  left: 50%;
-  width: min(calc(var(--card-w) + 15rem), calc(100vw - 2 * (var(--page-gutter) + 10rem)));
-  height: min(calc(var(--card-h) + 10rem), calc(100svh - var(--nav-height) - 1.5rem));
-  border-radius: 2.4rem;
-  background: #eaeefc;
-  box-shadow: inset 0 0 0 1px #dde3f7, inset 0 0 0 0.85rem #eef1fd, inset 0 0 0 calc(0.85rem + 1px) #e0e6f8;
-  transform: translate(-50%, -50%);
-  filter: none;
-  will-change: auto;
-}
-
-/* 오른쪽에는 화분, 메모지, 컵이 위에서부터 차례로 놓인다. 화면이 낮아도 겹치지 않도록 메모지와 컵의 자리는 화분의 크기에서 나온다.
-   화분은 명함이 화면 폭을 거의 채우는 화면에서는 그만큼 밖으로 물러난다(명함은 커졌을 때 폭의 0.54배까지 양옆으로 나온다). */
-.desk__item--plant {
-  top: calc(var(--nav-height) + 1vh);
-  right: min(-3vw, calc(50% - var(--card-w) * 0.54 - var(--plant) * 0.62));
-  width: var(--plant);
-}
-
-.desk__item--cup {
-  top: max(58%, calc(var(--nav-height) + 1vh + var(--plant) + var(--side) + 5rem));
-  right: 3.5vw;
-  width: clamp(96px, 9vw, 160px);
-}
-
-/* 메모지와 펜은 매트의 바로 바깥에 둔다. 화면 가장자리를 기준으로 두면 폭에 따라 매트 위로 올라온다. */
+/* 지갑 왼쪽: 위에 메모지, 아래에 키보드. 키보드는 오른쪽 위 모서리만 화면에 들어온다. */
 .desk__item--notes {
-  top: calc(var(--nav-height) + 1vh + var(--plant) + 2.4rem);
-  left: calc(50% + var(--card-w) / 2 + 8.4rem);
-  width: var(--side);
-}
-
-.desk__item--notebook {
-  top: 27%;
-  left: min(-3.5vw, calc(50% - var(--card-w) * 0.54 - var(--notebook) * 0.66));
-  width: var(--notebook);
+  top: calc(var(--cy) - var(--u) * 0.31);
+  right: calc(50% + var(--wx) + var(--u) * 0.13);
+  width: calc(var(--u) * 0.5);
   --turn: -5deg;
 }
 
-.desk__item--pen {
-  top: 33%;
-  right: calc(50% + var(--card-w) / 2 + 8.6rem);
-  width: clamp(13px, 1.1vw, 20px);
-  --turn: 14deg;
-}
-
 .desk__item--keyboard {
-  bottom: -7vh;
-  left: -8vw;
-  width: clamp(300px, 27vw, 500px);
-  --turn: -7deg;
+  top: calc(var(--cy) + var(--u) * 0.24);
+  right: calc(50% + var(--wx) + var(--u) * 0.09);
+  width: calc(var(--u) * 2.65);
+  transform-origin: 100% 0;
+  --turn: -4deg;
 }
 
-/* 그림의 색. 테마의 옅은 색만 쓴다. */
-.desk-art__pot { fill: #ffe2d3; stroke: #fdd0bb; stroke-width: 3; }
-.desk-art__leaf--0 { fill: #c6ebdc; }
-.desk-art__leaf--1 { fill: #aee0cc; }
-.desk-art__leaf--2 { fill: #d8f3e9; }
-.desk-art__saucer { fill: #ffffff; stroke: #e6ebfb; stroke-width: 2; }
-.desk-art__cup { fill: #f1f3ff; stroke: #dce2fc; stroke-width: 2; }
-.desk-art__coffee { fill: #e7cdb9; }
-.desk-art__shine { fill: none; stroke: #f5e6da; stroke-width: 5; stroke-linecap: round; }
-.desk-art__cover { fill: #ffe8c8; }
-.desk-art__spine { fill: #fbd9a8; }
-.desk-art__band { fill: #f7cc93; }
-.desk-art__plate { fill: #fff6e6; }
-.desk-art__barrel { fill: #c3ccfa; }
-.desk-art__cap { fill: #95a5f5; }
-.desk-art__clip { fill: #dfe5fd; }
-.desk-art__tip { fill: #7f8fe8; }
-.desk-art__note { fill: #fff3bf; }
-.desk-art__note--back { fill: #ffdbe2; }
-.desk-art__bar--1 { fill: #95a5f5; }
-.desk-art__bar--2 { fill: #b9a6f7; }
-.desk-art__bar--3 { fill: #ffb9a3; }
-.desk-art__board { fill: #edf0fb; stroke: #dde3f7; stroke-width: 2; }
-.desk-art__key { fill: #ffffff; }
-.desk-art__key--accent { fill: #c9d3f8; }
-.desk-art__key-side { fill: #d3daf1; }
-
-/* 지갑 양옆에 자리가 없는 폭에서는 그 자리에 둘 물건과 매트를 그리지 않는다. 그리면 지갑 밑에 깔린다. */
-@media (max-width: 1499px) {
-  .desk__item--mat,
-  .desk__item--pen,
-  .desk__item--notes {
-    display: none;
-  }
-
-  .desk__item--cup {
-    top: auto;
-    right: -3vw;
-    bottom: 12vh;
-  }
+/* 지갑 오른쪽: 위에 컵, 아래에 수첩과 그 위에 놓인 펜. 수첩은 왼쪽 위 모서리만 화면에 들어온다. */
+.desk__item--cup {
+  top: calc(var(--cy) - var(--u) * 0.42);
+  left: calc(50% + var(--wx) + var(--u) * 0.1);
+  width: calc(var(--u) * 0.72);
 }
 
-/* 넓지만 낮은 화면에서는 화분과 컵 사이에 메모지를 둘 자리가 없다. */
-@media (min-width: 1500px) and (max-height: 759px) {
-  .desk__item--notes {
-    display: none;
-  }
-
-  .desk__item--cup {
-    top: 58%;
-  }
+.desk__item--notebook {
+  top: calc(var(--cy) + var(--u) * 0.21);
+  left: calc(50% + var(--wx) + var(--u) * 0.09);
+  width: calc(var(--u) * 1.3);
+  transform-origin: 0 0;
+  --turn: 3deg;
 }
 
-/* 휴대폰에서는 명함이 화면 대부분을 차지하므로 모서리에 두 개만 둔다. */
-@media (max-width: 640px) {
+.desk__item--pen {
+  top: calc(var(--cy) + var(--u) * 0.245);
+  left: calc(50% + var(--wx) + var(--u) * 0.2);
+  width: calc(var(--u) * 1.24);
+  transform-origin: 0 50%;
+  --turn: 4deg;
+}
+
+/* 그림의 색. 테마의 옅은 색에 면마다 밝기 차이를 둔다. */
+.desk-art__board { fill: #dfe5f7; stroke: #cfd7ee; stroke-width: 2; }
+.desk-art__plate { fill: #d3daf0; }
+.desk-art__key-side { fill: #bcc6e4; }
+.desk-art__legend { fill: #7b86b3; font: 600 30px 'Space Grotesk', sans-serif; }
+.desk-art__legend--word { font-size: 19px; letter-spacing: 0.02em; }
+.desk-art__note-under { fill: #ffd3dc; }
+.desk-art__note-edge { fill: #f1d977; }
+.desk-art__note-glue { fill: #f8e27f; opacity: 0.55; }
+.desk-art__note-rule { stroke: #e9cf6c; stroke-width: 2; }
+.desk-art__note-curl { fill: #f3d66f; }
+.desk-art__bar--1 { fill: #8f9ff3; }
+.desk-art__bar--2 { fill: #b5a2f5; }
+.desk-art__bar--3 { fill: #ffab94; }
+.desk-art__bar--4 { fill: #86d4b8; }
+.desk-art__pages { fill: #ffffff; stroke: #e9e2d6; stroke-width: 1; }
+.desk-art__spine { fill: #f4c88c; }
+.desk-art__spine-stitch { stroke: #fff4e1; stroke-width: 2; stroke-dasharray: 7 6; }
+.desk-art__band { fill: #eeb878; }
+.desk-art__plate-label { fill: #fff8ec; stroke: #f3d9b4; stroke-width: 1.5; }
+.desk-art__plate-line { stroke: #ecc995; stroke-width: 3; stroke-linecap: round; }
+.desk-art__nib { fill: #c9d0e8; }
+.desk-art__nib-point { fill: #56608c; }
+.desk-art__grip { fill: #6f80e4; }
+.desk-art__barrel { fill: #9aa9f5; }
+.desk-art__barrel-shine { fill: #ffffff; opacity: 0.45; }
+.desk-art__ring { fill: #eef1ff; }
+.desk-art__cap { fill: #6f80e4; }
+.desk-art__clip { fill: #e9edfc; }
+.desk-art__handle { fill: #ffffff; stroke: #dfe4f6; stroke-width: 2; }
+.desk-art__cup-inside { fill: #e9edfa; }
+.desk-art__foam { fill: #f7ebdf; opacity: 0.92; }
+.desk-art__foam-line { fill: none; stroke: #f7ebdf; stroke-width: 6; stroke-linecap: round; opacity: 0.8; }
+.desk-art__shine { fill: none; stroke: #ffffff; stroke-width: 7; stroke-linecap: round; opacity: 0.9; }
+
+/* 화면이 좁아 지갑 양옆에 자리가 없으면 위아래에 남는 자리를 쓴다.
+   지갑 위로는 메모지가 내다보이고(납작한 것이라 지갑 밑에 깔려도 된다), 아래로는 키보드의 윗줄이 가로로 지나간다. */
+@media (max-aspect-ratio: 5/4) {
+  /* 자리가 달라지니 밀려나는 방향도 이 배치의 것(--ex, --ey)을 쓴다. */
+  .desk__item {
+    transform: translate(calc(var(--drift, 0) * var(--ex)), calc(var(--drift, 0) * var(--ey))) rotate(var(--turn, 0deg));
+  }
+
+  .desk__item--cup,
   .desk__item--notebook,
-  .desk__item--keyboard {
+  .desk__item--pen {
     display: none;
   }
 
-  .desk__item--plant {
-    top: calc(var(--nav-height) + 6px);
-    right: -15vw;
-    width: 42vw;
-  }
-
-  .desk__item--cup {
+  .desk__item--notes {
+    /* 상단 메뉴 밑으로는 올라가지 않는다. 기울어 있어서 모서리가 제 자리보다 위로 올라오므로 그만큼을 더 둔다. */
+    top: max(calc(var(--nav-height) + 0.6rem + var(--u) * 0.035), calc(var(--cy) - var(--wy) - var(--u) * 0.34));
     right: auto;
-    bottom: -2vh;
-    left: -9vw;
-    width: 27vw;
+    left: calc(50% + var(--wx) - var(--u) * 0.34);
+  }
+
+  .desk__item--keyboard {
+    /* 지갑 아래에서 조금 떨어져 시작한다. 아래 여백이 좁은 화면에서는 지갑 쪽으로 붙어서라도 자판의 윗부분이 보이게 한다. */
+    top: max(calc(var(--cy) + var(--wy) + 0.6rem), min(calc(var(--cy) + var(--wy) + var(--u) * 0.07), calc(100% - var(--u) * 0.12)));
+    right: calc(50% - var(--u) * 0.62);
+    --turn: -2deg;
   }
 }
 
-/* 움직임을 줄이면 지갑, 앞면, 뒷면이 세로로 차례로 놓인다. 매트를 깔 한 자리가 없다. */
-@media (prefers-reduced-motion: reduce) {
-  .desk__item--mat {
-    display: none;
+/* 휴대폰에서는 명함이 세로로 서므로 긴 변이 높이다. 지갑의 테두리도 조금 얇다. */
+@media (max-width: 640px) {
+  .desk {
+    --u: var(--card-h);
+    --wx: calc(var(--card-w) / 2 + 0.8rem);
+    --wy: calc(var(--card-h) / 2 + 0.8rem);
   }
 }
 
-/* 아주 낮은 화면에서는 지갑, 앞면, 뒷면을 차례로 놓는 배치가 되어 책상을 둘 자리가 없다. */
-@media (max-height: 520px) {
+/* 지갑, 앞면, 뒷면을 차례로 놓는 배치(움직임 줄이기, 아주 낮은 화면)에는 지갑이 놓인 한 자리가 없어 책상을 그리지 않는다. */
+@media (prefers-reduced-motion: reduce), (max-height: 520px) {
   .desk {
     display: none;
   }
