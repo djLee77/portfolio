@@ -35,6 +35,25 @@
   --card-w: min(52rem, 84vw, 105svh);
   --card-h: calc(var(--card-w) / 1.5);
   --card-grow: 0.08;
+  /* 지갑: 가죽의 세 가지 밝기, 옆면, 박음질 실, 가죽에 찍은 글자 */
+  --leather-light: #4d5996;
+  --leather: #424d87;
+  --leather-deep: #343e73;
+  --leather-edge: #2a3360;
+  --stitch: #b9c4f3;
+  --wallet-ink: #ffffff;
+  --wallet-ink-soft: #dfe4fa;
+  --foil: #ffd9a3;
+  /* 앞주머니 위쪽 가운데의 엄지 홈 */
+  --notch: max(1.1rem, calc(var(--card-w) * 0.034));
+  /* 명함: 앞면의 띠, 띠 위의 글자, 뒷면의 바탕, 옆면 */
+  --brand-a: #4560ea;
+  --brand-b: #2c43b6;
+  --brand-ink: #ffffff;
+  --brand-ink-soft: #f0f3ff;
+  --card-back-a: #f3f5ff;
+  --card-back-b: #dfe5ff;
+  --card-edge: #cdd5ee;
 }
 
 .intro__label {
@@ -70,54 +89,101 @@
 .intro__wallet-back,
 .intro__pocket {
   transform: translateY(calc(var(--rise) * 100vh));
+  will-change: transform;
 }
 
+/* 뒤판: 명함 둘레로 가죽의 안쪽과 박음질이 보인다. 아래쪽의 짙은 띠는 가죽의 두께다. */
 .intro__wallet-back {
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: 1.9rem;
-  background: #c9d3f8;
-  box-shadow: var(--shadow-card);
+  background: linear-gradient(180deg, var(--leather) 0%, var(--leather-deep) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    0 0.3rem 0 var(--leather-edge),
+    0 2.6rem 3.4rem -1.6rem rgba(24, 32, 84, 0.6);
+}
+
+.intro__wallet-back::before {
+  content: '';
+  position: absolute;
+  inset: 0.5rem;
+  border: 2px dashed var(--stitch);
+  border-radius: 1.5rem;
+  opacity: 0.45;
 }
 
 .intro__pocket {
   position: absolute;
-  /* 주머니 위로 명함의 이름과 직무까지만 보인다. */
+  /* 주머니 위로 명함의 띠(이름과 직무)까지만 보인다. */
   inset: 27% 0 0;
   z-index: 3;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  border-radius: 1.2rem 1.2rem 1.9rem 1.9rem;
-  background: linear-gradient(180deg, #eef1ff 0%, #e1e7fe 100%);
-  box-shadow: 0 -12px 22px -18px rgba(40, 52, 120, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  /* 주머니의 위쪽 가장자리가 명함에 드리우는 그림자. 엄지 홈의 둘레에도 생긴다. */
+  filter: drop-shadow(0 -0.3rem 0.45rem rgba(16, 22, 56, 0.34));
 }
 
-/* 박음질 선 */
-.intro__pocket::before {
+/* 앞주머니의 가죽. 잔결이 있고, 위쪽 가운데에 명함을 밀어 올리는 엄지 홈이 파여 있다. */
+.intro__leather {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.2rem 1.2rem 1.9rem 1.9rem;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 -0.25'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(172deg, var(--leather-light) 0%, var(--leather) 46%, var(--leather-deep) 100%);
+  background-blend-mode: soft-light, normal;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -0.3rem 0 rgba(16, 22, 56, 0.24);
+  -webkit-mask: radial-gradient(circle at 50% 0, transparent calc(var(--notch) - 1px), #000 var(--notch));
+  mask: radial-gradient(circle at 50% 0, transparent calc(var(--notch) - 1px), #000 var(--notch));
+}
+
+/* 박음질은 양옆과 아래로만 돈다. 위쪽은 명함이 드나드는 입구라 꿰매지 않는다. */
+.intro__leather::before {
   content: '';
   position: absolute;
-  inset: 0.7rem;
-  border: 2px dashed rgba(75, 103, 240, 0.26);
-  border-radius: 0.75rem 0.75rem 1.3rem 1.3rem;
-  pointer-events: none;
+  inset: 0 0.8rem 0.8rem;
+  border: 2px dashed var(--stitch);
+  border-top: 0;
+  border-radius: 0 0 1.2rem 1.2rem;
+  opacity: 0.8;
 }
 
-/* 인사말은 한 문장이고, 줄마다 크기가 다르다. */
+/* 가죽에 눌러 찍은 작은 표식 */
+.intro__stamp {
+  position: absolute;
+  right: calc(var(--card-w) * 0.055);
+  bottom: calc(var(--card-w) * 0.05);
+  width: max(14px, calc(var(--card-w) * 0.04));
+  color: var(--leather-edge);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.2));
+}
+
+/* 정육면체 표식. 색은 놓이는 곳의 글자색을 따른다. */
+.intro__cube-top { fill: currentColor; }
+.intro__cube-left { fill: currentColor; opacity: 0.55; }
+.intro__cube-right { fill: currentColor; opacity: 0.78; }
+
+/* 인사말은 한 문장이고, 줄마다 크기가 다르다. 가죽에 찍은 글자처럼 밝은 색으로 쓴다. */
 .intro__greeting {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: calc(var(--card-w) * 0.012);
   padding: 0 calc(var(--card-w) * 0.085);
-  color: var(--text-primary);
+  color: var(--wallet-ink);
   font-weight: 800;
   line-height: 1.2;
+  text-shadow: 0 1px 1px rgba(16, 22, 56, 0.45);
 }
 
 .intro__hello {
   margin-bottom: calc(var(--card-w) * 0.01);
-  color: var(--text-secondary);
+  color: var(--wallet-ink-soft);
   font-size: calc(var(--card-w) * 0.036);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -130,7 +196,7 @@
 
 .intro__me {
   margin-top: calc(var(--card-w) * 0.014);
-  color: var(--accent-ink);
+  color: var(--foil);
   font-size: calc(var(--card-w) * 0.048);
   letter-spacing: -0.03em;
 }
@@ -148,33 +214,92 @@
   transform-style: preserve-3d;
 }
 
+/* 명함의 한 면. 아래쪽의 옅은 띠는 종이의 두께다. */
 .intro__face {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--card-w) * 0.058) calc(var(--card-w) * 0.065);
   border-radius: 1.25rem;
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 0.22rem 0 var(--card-edge), var(--shadow-card);
   overflow: hidden;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 
+/* 뒷면은 옅은 색을 입힌 면이고, 구석에 큰 표식이 비친다. */
 .intro__face--back {
   justify-content: center;
   gap: calc(var(--card-w) * 0.022);
+  padding: calc(var(--card-w) * 0.058) calc(var(--card-w) * 0.075);
+  background: linear-gradient(150deg, var(--card-back-a) 0%, var(--card-back-b) 100%);
   transform: rotateX(180deg);
 }
 
+.intro__watermark-box {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.intro__watermark {
+  position: absolute;
+  right: calc(var(--card-w) * -0.045);
+  bottom: calc(var(--card-w) * -0.07);
+  width: calc(var(--card-w) * 0.36);
+  color: #b9c5fb;
+  opacity: 0.42;
+}
+
+/* 앞면 위쪽의 띠. 지갑에 꽂혀 있을 때는 이 띠만 주머니 위로 보인다. */
+.intro__brand {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: calc(var(--card-w) * 0.215);
+  padding: calc(var(--card-w) * 0.04) calc(var(--card-w) * 0.065) 0;
+  background: linear-gradient(120deg, var(--brand-a) 0%, var(--brand-b) 100%);
+  overflow: hidden;
+}
+
+/* 띠에 깔리는 옅은 등각 무늬 */
+.intro__brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(30deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px calc(var(--card-w) * 0.034)),
+    repeating-linear-gradient(150deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px calc(var(--card-w) * 0.034));
+}
+
+/* 띠 아래의 금박 줄 */
+.intro__brand::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: max(2px, calc(var(--card-w) * 0.006));
+  background: linear-gradient(90deg, var(--foil) 0%, #fff0d9 45%, var(--foil) 100%);
+}
+
 .intro__who {
-  padding-bottom: calc(var(--card-w) * 0.026);
-  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+
+.intro__logo {
+  position: relative;
+  flex: none;
+  width: calc(var(--card-w) * 0.075);
+  color: #ffffff;
 }
 
 .intro__name {
-  color: var(--text-primary);
+  color: var(--brand-ink);
   font-family: 'Space Grotesk', sans-serif;
   font-size: calc(var(--card-w) * 0.05);
   font-weight: 800;
@@ -184,7 +309,7 @@
 
 .intro__name span {
   margin-left: 0.4em;
-  color: var(--text-muted);
+  color: var(--brand-ink-soft);
   font-size: 0.5em;
   font-weight: 600;
   letter-spacing: 0;
@@ -192,29 +317,39 @@
 
 .intro__role {
   margin-top: calc(var(--card-w) * 0.006);
-  color: var(--accent-ink);
+  color: var(--brand-ink-soft);
   font-size: calc(var(--card-w) * 0.026);
   font-weight: 700;
+  line-height: 1.3;
 }
 
-/* 항목 이름은 왼쪽에, 내용은 오른쪽에 한 줄씩 */
+/* 항목 이름은 왼쪽에 작은 꼬리표로, 내용은 오른쪽에 한 줄씩 */
 .intro__rows {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--card-w) * 0.017);
-  margin-top: calc(var(--card-w) * 0.028);
+  justify-content: center;
+  gap: calc(var(--card-w) * 0.016);
+  padding: calc(var(--card-w) * 0.018) calc(var(--card-w) * 0.065) calc(var(--card-w) * 0.022);
   font-size: calc(var(--card-w) * 0.0218);
   line-height: 1.5;
 }
 
 .intro__row {
   display: grid;
-  grid-template-columns: 3.3em minmax(0, 1fr);
+  grid-template-columns: 4.4em minmax(0, 1fr);
 }
 
 .intro__row dt {
-  color: var(--text-muted);
-  font-weight: 700;
+  justify-self: start;
+  align-self: start;
+  margin-top: 0.12em;
+  padding: 0 0.62em;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--accent-ink);
+  font-size: 0.86em;
+  font-weight: 800;
 }
 
 .intro__row dd {
@@ -228,6 +363,10 @@
 }
 
 .intro__back-title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
   color: var(--accent-ink);
   font-size: calc(var(--card-w) * 0.022);
   font-weight: 800;
@@ -235,21 +374,35 @@
   text-transform: uppercase;
 }
 
+/* 제목 옆의 금박 줄 */
+.intro__back-title::after {
+  content: '';
+  width: calc(var(--card-w) * 0.08);
+  height: max(2px, calc(var(--card-w) * 0.004));
+  border-radius: 999px;
+  background: #f2b872;
+}
+
 .intro__face--back p {
+  position: relative;
   color: var(--text-secondary);
   font-size: calc(var(--card-w) * 0.0262);
   line-height: 1.7;
 }
 
-/* 지갑이 내려가기 시작하면 바로 사라진다. */
+/* 지갑이 내려가기 시작하면 바로 사라진다. 책상의 물건 위에 놓일 수 있어서 제 바탕을 갖는다. */
 .intro__scroll {
   position: absolute;
-  right: var(--page-gutter);
-  bottom: 2.5rem;
+  right: calc(var(--page-gutter) - 0.9rem);
+  bottom: 2.1rem;
   z-index: 2;
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0.5rem 1rem -0.6rem rgba(40, 52, 120, 0.45);
   color: var(--text-secondary);
   font-size: 0.95rem;
   font-weight: 700;
@@ -284,22 +437,26 @@
   }
 
   .intro__scroll {
-    bottom: 1rem;
+    bottom: 0.7rem;
     font-size: 0.8rem;
   }
 
+  /* 좁은 주머니에서는 표식이 박음질 선에 닿지 않게 안쪽으로 들인다. */
+  .intro__stamp { right: calc(var(--card-w) * 0.1); bottom: calc(var(--card-w) * 0.09); }
   .intro__greeting { padding: 0 calc(var(--card-w) * 0.1); }
   .intro__hello { font-size: calc(var(--card-w) * 0.062); }
   .intro__line { font-size: calc(var(--card-w) * 0.108); }
   .intro__me { font-size: calc(var(--card-w) * 0.078); }
 
-  .intro__face { padding: calc(var(--card-w) * 0.075) calc(var(--card-w) * 0.07); }
+  .intro__brand { height: calc(var(--card-w) * 0.36); padding: calc(var(--card-w) * 0.06) calc(var(--card-w) * 0.07) 0; }
+  .intro__logo { width: calc(var(--card-w) * 0.12); }
   .intro__name { font-size: calc(var(--card-w) * 0.09); }
   .intro__role { font-size: calc(var(--card-w) * 0.05); }
-  .intro__rows { gap: calc(var(--card-w) * 0.03); font-size: max(11px, calc(var(--card-w) * 0.0415)); }
+  .intro__rows { gap: calc(var(--card-w) * 0.026); padding: calc(var(--card-w) * 0.035) calc(var(--card-w) * 0.07) calc(var(--card-w) * 0.045); font-size: max(11px, calc(var(--card-w) * 0.0415)); }
   .intro__back-title { font-size: calc(var(--card-w) * 0.04); }
-  .intro__face--back { gap: calc(var(--card-w) * 0.04); }
+  .intro__face--back { gap: calc(var(--card-w) * 0.04); padding: calc(var(--card-w) * 0.075) calc(var(--card-w) * 0.08); }
   .intro__face--back p { font-size: calc(var(--card-w) * 0.047); }
+  .intro__watermark { width: calc(var(--card-w) * 0.6); }
 }
 
 /* 움직임을 줄이도록 설정한 환경: 무대를 붙이지 않고 지갑(인사말), 명함 앞면, 뒷면을 위에서 아래로 차례로 놓는다.
@@ -346,6 +503,20 @@
     width: min(100%, calc(var(--card-w) + 2.6rem));
     padding: 3rem 0;
     transform: none;
+    filter: none;
+  }
+
+  /* 뒤에 꽂힌 명함이 없으니 엄지 홈도 없다. 박음질은 네 변을 다 돈다. */
+  .intro__leather {
+    border-radius: 1.9rem;
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  .intro__leather::before {
+    inset: 0.8rem;
+    border-top: 2px dashed var(--stitch);
+    border-radius: 1.2rem;
   }
 
   .intro__card {

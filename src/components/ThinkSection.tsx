@@ -14,6 +14,17 @@ function watchFlatLayout(onChange: () => void) {
 }
 const isFlatLayout = () => window.matchMedia(flatLayoutQuery).matches;
 
+// 지갑과 명함에 찍는 표식: 세 면이 보이는 정육면체. 배경의 블록, 데모의 그림과 같은 그리기 방식이다.
+function CardMark({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 60 66" aria-hidden="true">
+      <polygon className="intro__cube-top" points="30,3 57,18 30,33 3,18" />
+      <polygon className="intro__cube-left" points="3,18 30,33 30,63 3,48" />
+      <polygon className="intro__cube-right" points="57,18 30,33 30,63 57,48" />
+    </svg>
+  );
+}
+
 // 첫 화면: 인사말이 적힌 명함 지갑. 페이지를 내리면 명함이 지갑에서 나오고(앞면: 인적사항), 더 내리면 뒤집힌다(뒷면: 소개 글).
 // 무대는 화면에 붙어 있고, 구간을 얼마나 내렸는지에 따라 자세가 정해진다(introSequence.ts). 모양은 ThinkSection.css가 정한다.
 export function ThinkSection() {
@@ -54,6 +65,9 @@ export function ThinkSection() {
 
           {/* 지갑의 앞주머니. 글을 읽는 순서대로 인사말이 명함보다 먼저 온다. 화면에서 무엇이 위에 놓이는지는 스타일이 정한다. */}
           <div className="intro__pocket">
+            <div className="intro__leather" aria-hidden="true">
+              <CardMark className="intro__stamp" />
+            </div>
             <h1 className="intro__greeting">
               <span className="intro__hello">{greeting[0]}</span>{' '}
               <span className="intro__line">{greeting[1]}</span>{' '}
@@ -64,12 +78,15 @@ export function ThinkSection() {
 
           <article id={flat ? 'about' : undefined} className="intro__card" aria-label="명함">
             <div className="intro__face intro__face--front">
-              <header className="intro__who">
-                <p className="intro__name">
-                  {front.name} <span>{front.latinName}</span>
-                </p>
-                <p className="intro__role">{front.role}</p>
-              </header>
+              <div className="intro__brand">
+                <header className="intro__who">
+                  <p className="intro__name">
+                    {front.name} <span>{front.latinName}</span>
+                  </p>
+                  <p className="intro__role">{front.role}</p>
+                </header>
+                <CardMark className="intro__logo" />
+              </div>
               <dl className="intro__rows">
                 {front.rows.map(row => (
                   <div key={row.label} className="intro__row">
@@ -83,6 +100,10 @@ export function ThinkSection() {
             </div>
 
             <div className="intro__face intro__face--back">
+              {/* 구석에 비치는 큰 표식. 면 밖으로 나가는 부분은 이 틀이 잘라서, 면의 내용 크기에 들어가지 않는다. */}
+              <span className="intro__watermark-box" aria-hidden="true">
+                <CardMark className="intro__watermark" />
+              </span>
               <h2 className="intro__back-title">{back.title}</h2>
               {back.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
             </div>
