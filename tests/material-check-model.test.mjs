@@ -102,7 +102,7 @@ test('phase boundaries remain usable for step navigation', () => {
 });
 
 test('all material cards fit and do not overlap on desktop and narrow screens', () => {
-  for (const width of [240, 264, 375, 619, 620, 880, 1040, 1260, 1360, 1544]) {
+  for (const width of [240, 264, 375, 619, 620, 880, 1040, 1060, 1140, 1395, 1538]) {
     const layout = geometry.createSceneLayout(width);
     const cards = layout.columns.flatMap(column => [0, 1, 2, 3].map(index => geometry.cardPosition(column, index)));
     for (const card of cards) {
@@ -119,8 +119,8 @@ test('all material cards fit and do not overlap on desktop and narrow screens', 
   }
 });
 
-test('workpieces move continuously between stations in both layout orientations', () => {
-  for (const width of [264, 880]) {
+test('workpieces move continuously between stations in every layout', () => {
+  for (const width of [264, 880, 1395]) {
     const layout = geometry.createSceneLayout(width);
     for (const job of model.jobs) {
       assert.equal(geometry.positionForJob(job, job.releaseAt - 0.01, layout), null);
@@ -332,7 +332,7 @@ function playToBusy(options) {
 }
 
 test('each lane is drawn from the back to the front', () => {
-  for (const width of [880, 264]) {
+  for (const width of [1395, 880, 264]) {
     const demo = playToBusy({ width });
     assert.equal(demo.root.dataset.activeMachines, '4');
     assert.ok(demo.parts.plant.innerHTML.indexOf('<g data-lane="0">') < demo.parts.plant.innerHTML.indexOf('<g data-lane="1">'), 'the far lane comes first');
@@ -365,13 +365,15 @@ test('a workpiece inside a machine is drawn before the front of that machine and
 });
 
 test('a machine presses down while it works and rests otherwise', () => {
-  const demo = playToBusy();
-  const stations = stationsOf(demo);
-  assert.equal(stations.length, 6);
-  const working = stations.filter(item => item.job);
-  assert.deepEqual(working.map(item => item.job).sort(), ['W01', 'W02', 'W03', 'W04']);
-  assert.ok(working.every(item => item.press > 0 && item.press <= geometry.plant.headTravel), `working machines press: ${working.map(item => item.press)}`);
-  assert.ok(stations.filter(item => !item.job).every(item => item.press === 0), 'idle machines rest');
+  for (const width of [880, 1395]) {
+    const stations = stationsOf(playToBusy({ width }));
+    const { headTravel } = geometry.createSceneLayout(width).plant;
+    assert.equal(stations.length, 6);
+    const working = stations.filter(item => item.job);
+    assert.deepEqual(working.map(item => item.job).sort(), ['W01', 'W02', 'W03', 'W04']);
+    assert.ok(working.every(item => item.press > 0 && item.press <= headTravel), `working machines press at ${width}: ${working.map(item => item.press)}`);
+    assert.ok(stations.filter(item => !item.job).every(item => item.press === 0), 'idle machines rest');
+  }
 
   // 움직임을 줄인 환경에서는 누르는 동작을 그리지 않는다.
   const still = mountMaterial({ reducedMotion: true });
@@ -476,5 +478,39 @@ test('nothing in the material demo is drawn outside the scene at any moment', ()
       }
     }
     assert.equal(demo.root.dataset.phase, 'done');
+  }
+});
+
+test('nothing in the material demo is drawn outside its scene, at any moment and any width', () => {
+  for (const width of [264, 620, 880, 1060, 1395, 1538]) {
+    const demo = mountMaterial({ width });
+    demo.click(demo.parts.play);
+    const [, , sceneWidth, sceneHeight] = demo.parts.scene.attributes.get('viewBox').split(' ').map(Number);
+    for (let step = 0; step < 66; step++) {
+      demo.run(0.5);
+      for (const layer of ['environment', 'plant', 'materials', 'labels']) {
+        const markup = demo.parts[layer].innerHTML;
+        assert.doesNotMatch(markup, /NaN|undefined|Infinity/);
+        const points = [...markup.matchAll(/ points="([^"]*)"/g)].flatMap(match => match[1].split(' ').map(pair => pair.split(',').map(Number)));
+        for (const [, x, y] of markup.matchAll(/<text x="([^"]*)" y="([^"]*)"/g)) points.push([Number(x), Number(y)]);
+        for (const [x, y] of points) assert.ok(x >= 0 && x <= sceneWidth && y >= 0 && y <= sceneHeight, `${layer} at ${width}px, ${step / 2}s: ${x},${y} of ${sceneWidth}x${sceneHeight}`);
+      }
+    }
+    assert.equal(demo.root.dataset.phase, 'done');
+  }
+});
+
+test('the name of each lane stands clear of its belt', () => {
+  for (const width of [620, 760, 880, 1059, 1060, 1140, 1395, 1538]) {
+    const { parts } = mountMaterial({ width });
+    for (const lane of [0, 1]) {
+      const label = parts.environment.innerHTML.match(new RegExp(`<text x="([\\d.-]+)" y="[\\d.-]+"[^>]*text-anchor="end"[^>]*>라인 0${lane + 1}<`));
+      assert.ok(label, `lane ${lane + 1} is named at ${width}`);
+      const drawn = parts.plant.innerHTML.split('<g data-lane="')[lane + 1];
+      const belts = [...drawn.matchAll(/<(?:g|polygon)[^>]*class="[^"]*ma-belt[^>]*>(?:<polygon[^>]*>)*/g)].map(match => match[0]).join('');
+      const left = Math.min(...[...belts.matchAll(/points="([^"]*)"/g)].flatMap(match => match[1].split(' ').map(pair => Number(pair.split(',')[0]))));
+      assert.ok(Number.isFinite(left), 'the belt is drawn');
+      assert.ok(Number(label[1]) <= left - 6, `at ${width} the name of lane ${lane + 1} ends at ${label[1]}, the belt starts at ${left}`);
+    }
   }
 });

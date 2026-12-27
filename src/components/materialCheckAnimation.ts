@@ -2,8 +2,8 @@ import { boxFaces, isometric, round, toPoints } from './isometric';
 import type { Box3, Point, Projection } from './isometric';
 import { activeVisits, allocation, allocateAt, collectAt, endAt, finishedAt, getPhase, jobs, marks, materials, processes, roundDuration, sortAt, visitsFor } from './materialCheckModel';
 import type { DemoPhase, DemoWorkpiece } from './materialCheckModel';
-import { cardPosition, clamp, createSceneLayout, ease, flowForJob, lerp, markerPosition, plant, plantBox, plantPoint, slotPosition } from './materialCheckLayout';
-import type { SceneLayout } from './materialCheckLayout';
+import { beltMiddle, cardPosition, clamp, createSceneLayout, ease, flowForJob, lerp, markerPosition, plantBox, plantPoint, slotPosition } from './materialCheckLayout';
+import type { PlantMetrics, SceneLayout } from './materialCheckLayout';
 
 // 위쪽의 공정 구역은 입체로 그린다. 라인마다 벨트가 있고, 설비는 벨트 앞뒤의 기둥과 그 위의 들보로 서 있으며, 작업물은 그 사이를 지나간다.
 // 아래쪽은 자재별 재고(선반 위의 상자)와 요청 목록이다. 요청 카드에는 요청한 개수만큼 자리가 있고, 할당된 상자가 그 자리를 채운다.
@@ -38,9 +38,10 @@ function captionFor(phase: DemoPhase, allocationRound: number): string {
 }
 const everyCaption = [captionFor('mark', 1), captionFor('collect', 1), captionFor('sort', 1), ...jobs.map((_, index) => captionFor('allocate', index + 1)), captionFor('done', 1)];
 
-const laneMiddle = (lane: number) => (plant.lanes[lane].belt[0] + plant.lanes[lane].belt[1]) / 2;
+/** 벨트가 작업물이 타고 내리는 곳보다 앞뒤로 더 나온 길이 */
+const beltOverhang = 14;
 /** 설비 꼭대기의 높이: 기둥, 들보, 그 위의 머리 */
-const machineTop = plant.postHeight + plant.beamThickness + plant.capHeight;
+const machineTopOf = (plant: PlantMetrics) => plant.postHeight + plant.beamThickness + plant.capHeight;
 
 // Owns SVG descendants and controls for one mounted demo; cleanup releases all observers and frames.
 export function initializeMaterialCheckAnimation(root: HTMLDivElement): () => void {
@@ -81,7 +82,9 @@ export function initializeMaterialCheckAnimation(root: HTMLDivElement): () => vo
     svg.style.height = `${layout.height}px`;
     const scene = layout;
     // 바닥과 이름표는 재생 중에 변하지 않는다.
+    const { plant } = scene;
     const { floor } = plant;
+    const machineTop = machineTopOf(plant);
     let environment = solid(scene.projection, plantBox(scene, floor.f0, floor.f1, floor.d0, floor.d1, -floor.thickness, 0), 'ma-floor');
     processes.forEach((process, index) => {
       if (scene.mobile) {
@@ -99,11 +102,13 @@ export function initializeMaterialCheckAnimation(root: HTMLDivElement): () => vo
       const name = `라인 0${lane + 1}`;
       // 벨트가 시작하는 곳 바깥에 적는다. 막 올라온 작업물과 그 이름표에 겹치지 않을 만큼 떨어뜨린다.
       if (scene.mobile) {
-        const start = plantPoint(scene, plant.flowStart - 62, laneMiddle(lane));
+        const start = plantPoint(scene, plant.flowStart - 62, beltMiddle(plant, lane));
         environment += text(start.x, start.y - 2, name, `${centered} class="ma-small ma-muted"`);
       } else {
-        const start = plantPoint(scene, plant.flowStart - 30, laneMiddle(lane));
-        environment += text(start.x, start.y + 4, name, 'text-anchor="end" class="ma-small ma-muted"');
+        // 벨트에서 가장 왼쪽으로 나온 곳은 앞쪽 모서리다. 거기서 8px 떨어진 곳에서 이름이 끝난다.
+        const corner = plantPoint(scene, plant.flowStart - beltOverhang, plant.lanes[lane].belt[1]);
+        const start = plantPoint(scene, plant.flowStart - 30, beltMiddle(plant, lane));
+        environment += text(corner.x - 8, start.y + 4, name, 'text-anchor="end" class="ma-small ma-muted"');
       }
     });
     layers.environment.innerHTML = environment;
@@ -113,6 +118,8 @@ export function initializeMaterialCheckAnimation(root: HTMLDivElement): () => vo
   function render() {
     if (!layout || disposed) return;
     const scene = layout;
+    const { plant } = scene;
+    const machineTop = machineTopOf(plant);
     const time = state.time;
     const phase = getPhase(time);
     const still = reduced.matches;
@@ -130,7 +137,7 @@ export function initializeMaterialCheckAnimation(root: HTMLDivElement): () => vo
     // ---------- 공정 구역 ----------
     // 뒤 라인을 먼저, 한 라인 안에서는 뒤 기둥, 벨트, 작업물, 앞 기둥과 들보 순서로 그려야 앞의 것이 뒤의 것을 가린다.
     plant.lanes.forEach((lane, laneIndex) => {
-      const middle = laneMiddle(laneIndex);
+      const middle = beltMiddle(plant, laneIndex);
       let markup = `<g data-lane="${laneIndex}">`;
       // 설비가 바닥에 드리우는 그림자. 그 라인에서 가장 먼저 그린다.
       for (const station of plant.stations) {
@@ -141,13 +148,13 @@ export function initializeMaterialCheckAnimation(root: HTMLDivElement): () => vo
       for (const station of plant.stations) {
         markup += part(station - plant.postHalf, station + plant.postHalf, lane.back[0], lane.back[1], 0, plant.postHeight, 'ma-post ma-post--back');
       }
-      markup += part(plant.flowStart - 14, plant.flowEnd + 14, lane.belt[0], lane.belt[1], 0, plant.beltHeight, 'ma-belt');
+      markup += part(plant.flowStart - beltOverhang, plant.flowEnd + beltOverhang, lane.belt[0], lane.belt[1], 0, plant.beltHeight, 'ma-belt');
       const beltFrom = plantPoint(scene, plant.flowStart - 10, middle, plant.beltHeight);
       const beltTo = plantPoint(scene, plant.flowEnd + 10, middle, plant.beltHeight);
       markup += `<line x1="${round(beltFrom.x)}" y1="${round(beltFrom.y)}" x2="${round(beltTo.x)}" y2="${round(beltTo.y)}" class="ma-rollers" stroke-dashoffset="${rolling ? round(-time * 15) : 0}"/>`;
 
       const riding = jobs.filter(job => job.lane === laneIndex)
-        .map(job => ({ job, flow: flowForJob(job, time, still) }))
+        .map(job => ({ job, flow: flowForJob(job, time, plant, still) }))
         .filter((item): item is { job: DemoWorkpiece; flow: number } => item.flow !== null)
         .sort((left, right) => left.flow - right.flow);
       const finishedOperationsOf = (job: DemoWorkpiece) => visitsFor(job).filter(operation => time >= operation.exitAt).length;
@@ -225,7 +232,7 @@ export function initializeMaterialCheckAnimation(root: HTMLDivElement): () => vo
       const stockAt = (unit: number) => ({ x: column.x + 24 + unit * cubeGap, y: stockY });
       root.dataset[`stock${material.id}`] = String(model.remaining);
       root.dataset[`transit${material.id}`] = String(model.transit);
-      materialMarkup += `<rect x="${column.x}" y="${column.y}" width="${column.width}" height="${column.grid ? 246 : 370}" rx="14" class="ma-ground"/>`;
+      materialMarkup += `<rect x="${column.x}" y="${column.y}" width="${column.width}" height="${column.height}" rx="14" class="ma-ground"/>`;
       materialMarkup += text(column.x + 10, column.y + 24, `${material.id} · ${material.name}`) + text(column.x + column.width - 10, column.y + 44, `재고 ${model.remaining}`, 'text-anchor="end" class="ma-small ma-number"');
       materialMarkup += `<rect x="${column.x + 10}" y="${stockY + 3}" width="${column.width - 20}" height="5" rx="2.5" class="ma-shelf"/>`;
       for (let unit = 0; unit < model.remaining; unit++) {
@@ -271,7 +278,7 @@ export function initializeMaterialCheckAnimation(root: HTMLDivElement): () => vo
         // 공정에서 남긴 소요 표식이 자재 칸으로 날아온다.
         for (const mark of row.marks) {
           if (time < mark.startsAt || time >= mark.recordedAt) continue;
-          const from = plantPoint(scene, plant.stations[mark.visit.processIndex], laneMiddle(mark.job.lane), machineTop);
+          const from = plantPoint(scene, plant.stations[mark.visit.processIndex], beltMiddle(plant, mark.job.lane), machineTop);
           const to = { x: markPos.x + markPos.width / 2, y: markPos.y + 14 };
           const progress = still ? 1 : ease((time - mark.startsAt) / (mark.recordedAt - mark.startsAt));
           const px = lerp(from.x, to.x, progress);

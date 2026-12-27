@@ -20,13 +20,16 @@ function loadModule(name) {
 const model = loadModule('materialCheckModel');
 const iso = loadModule('isometric');
 const L = loadModule('materialCheckLayout');
+/** 좁은 구도와 보통 구도가 쓰는 치수. 넓은 구도는 L.widePlant를 쓴다. */
 const plant = L.plant;
-const widths = [240, 264, 300, 375, 619, 620, 760, 880, 1000, 1040, 1259, 1260, 1326, 1360, 1544, 1600];
+const wideWidths = [1060, 1064, 1140, 1200, 1290, 1395, 1399, 1400, 1417, 1538, 1600];
+const widths = [240, 264, 300, 375, 619, 620, 760, 880, 1000, 1040, 1059, ...wideWidths];
 const layoutAt = width => L.createSceneLayout(width);
 const plain = value => JSON.parse(JSON.stringify(value));
 
 /** 공정 구역에서 가장 바깥까지 나갈 수 있는 것들의 꼭짓점 */
 function outermost(layout) {
+  const { plant } = layout;
   const points = [];
   const add = (f0, f1, d0, d1, z0, z1) => { const faces = iso.boxFaces(layout.projection, L.plantBox(layout, f0, f1, d0, d1, z0, z1)); points.push(...faces.top, ...faces.left, ...faces.right); };
   add(plant.floor.f0, plant.floor.f1, plant.floor.d0, plant.floor.d1, -plant.floor.thickness, 0);
@@ -43,17 +46,22 @@ function outermost(layout) {
 }
 
 test('the plant has three stations on each of two lanes', () => {
-  assert.equal(plant.stations.length, model.processes.length);
-  assert.equal(plant.lanes.length, 2);
-  assert.ok(plant.stations.every((station, index) => index === 0 || station - plant.stations[index - 1] >= 120), 'stations are well apart along the flow');
-  assert.ok(plant.stations[0] > plant.flowStart && plant.stations.at(-1) < plant.flowEnd);
-  for (const lane of plant.lanes) {
-    assert.ok(lane.back[0] < lane.back[1] && lane.back[1] <= lane.belt[0] && lane.belt[0] < lane.belt[1] && lane.belt[1] <= lane.front[0] && lane.front[0] < lane.front[1], 'post, belt, post from back to front');
-    assert.ok(lane.belt[1] - lane.belt[0] > plant.pieceDepth, 'a workpiece fits on the belt');
+  for (const metrics of [L.plant, L.widePlant]) {
+    assert.equal(metrics.stations.length, model.processes.length);
+    assert.equal(metrics.lanes.length, 2);
+    assert.ok(metrics.stations.every((station, index) => index === 0 || station - metrics.stations[index - 1] >= 120), 'stations are well apart along the flow');
+    assert.ok(metrics.stations[0] > metrics.flowStart && metrics.stations.at(-1) < metrics.flowEnd);
+    for (const lane of metrics.lanes) {
+      assert.ok(lane.back[0] < lane.back[1] && lane.back[1] <= lane.belt[0] && lane.belt[0] < lane.belt[1] && lane.belt[1] <= lane.front[0] && lane.front[0] < lane.front[1], 'post, belt, post from back to front');
+      assert.ok(lane.belt[1] - lane.belt[0] > metrics.pieceDepth, 'a workpiece fits on the belt');
+    }
+    assert.ok(metrics.lanes[1].back[0] > metrics.lanes[0].front[1], 'the second lane is in front of the first');
+    // 앞 라인의 설비가 뒤 라인의 벨트를 가리지 않을 만큼 두 라인이 떨어져 있다.
+    assert.ok(metrics.lanes[1].back[0] - metrics.lanes[0].belt[1] >= metrics.postHeight, 'lanes are far enough apart');
+    // 부품이 다 얹힌 작업물도 쉬고 있는 누름판 아래를 지나간다.
+    assert.ok(metrics.headRest > metrics.beltHeight + metrics.pieceHeight + 9, 'the tallest workpiece passes under the press');
+    assert.ok(metrics.headRest + metrics.headThickness <= metrics.postHeight, 'the press hangs below the beam');
   }
-  assert.ok(plant.lanes[1].back[0] > plant.lanes[0].front[1], 'the second lane is in front of the first');
-  // 앞 라인의 설비가 뒤 라인의 벨트를 가리지 않을 만큼 두 라인이 떨어져 있다.
-  assert.ok(plant.lanes[1].back[0] - plant.lanes[0].belt[1] >= plant.postHeight, 'lanes are far enough apart');
 });
 
 test('the projection keeps the top and the two near sides of every box in view', () => {
@@ -82,12 +90,10 @@ test('the queue of workpieces, the stage and the material columns are stacked wi
     const layout = layoutAt(width);
     assert.ok(layout.stage.y >= 49, `the stage starts below the queue cards at ${width}`);
     const stageBottom = layout.stage.y + layout.stage.height;
-    const stageRight = layout.stage.x + layout.stage.width;
     assert.equal(layout.columns.length, model.materials.length);
     for (const column of layout.columns) {
-      // 자재 칸은 장면 아래에 놓이거나, 아주 넓은 구도에서는 장면 오른쪽에 놓인다.
-      if (layout.beside) assert.ok(column.x >= stageRight, `columns start to the right of the stage at ${width}: ${column.x} < ${stageRight}`);
-      else assert.ok(column.y >= stageBottom, `columns start below the stage at ${width}: ${column.y} < ${stageBottom}`);
+      // 자재 칸은 어느 폭에서나 설비 라인 아래에 놓인다.
+      assert.ok(column.y >= stageBottom, `columns start below the stage at ${width}: ${column.y} < ${stageBottom}`);
       assert.ok(column.x >= 0 && column.x + column.width <= layout.width);
     }
     assert.ok(Number.isInteger(layout.height) && Number.isInteger(layout.width));
@@ -95,8 +101,9 @@ test('the queue of workpieces, the stage and the material columns are stacked wi
 });
 
 test('on a wide scene the flow runs to the right and the second lane sits in front', () => {
-  for (const width of [620, 760, 880, 1000, 1040, 1259, 1260, 1326, 1360, 1544, 1600]) {
+  for (const width of [620, 760, 880, 1000, 1040, 1059, ...wideWidths]) {
     const layout = layoutAt(width);
+    const { plant } = layout;
     assert.equal(layout.mobile, false);
     for (const lane of [0, 1]) {
       for (let index = 1; index < plant.stations.length; index++) {
@@ -135,60 +142,81 @@ test('on a narrow scene the same plant is turned so that the flow runs down the 
 
 test('the height changes only where the stylesheet has a breakpoint', () => {
   const heightAt = width => layoutAt(width).height;
-  for (const width of [620, 700, 880, 1000, 1040, 1259]) assert.equal(heightAt(width), heightAt(620), `wide at ${width}`);
   for (const width of [240, 264, 296, 375, 480, 619]) assert.equal(heightAt(width), heightAt(619), `narrow at ${width}`);
-  for (const width of [1260, 1326, 1360, 1544, 1600, 2000]) assert.equal(heightAt(width), heightAt(1260), `columns beside the plant at ${width}`);
-  assert.notEqual(heightAt(619), heightAt(620));
-  assert.ok(heightAt(1260) < heightAt(1259), 'the scene gets shorter when the columns move beside the plant');
+  for (const width of [620, 700, 880, 1000, 1040, 1059]) assert.equal(heightAt(width), heightAt(620), `usual at ${width}`);
+  for (const width of [1060, 1140, 1200, 1290, 1395, 1399]) assert.equal(heightAt(width), heightAt(1060), `wide at ${width}`);
+  for (const width of [1400, 1417, 1538, 1600, 2000]) assert.equal(heightAt(width), heightAt(1400), `widest at ${width}`);
+  // 카드 높이를 바로 위의 병목 데모에 맞춘 값이다. 두 데모의 장면 밖 부분의 높이는 화면에서 쟀다(722px, 357px).
+  assert.equal(heightAt(1200), 312 + 722 - 357);
+  assert.equal(heightAt(1400), 348 + 722 - 357);
 });
 
-test('from 1260px the material columns sit beside the plant instead of below it', () => {
-  // 1536px 폭의 화면(본문 약 1280px)에서도 공정 구역과 자재 칸이 한 화면에 들어오도록 정한 폭이다.
-  assert.equal(L.besideFrom, 1260);
-  assert.equal(layoutAt(1259).beside, false);
-  // 넓은 구도가 그려지는 가장 좁은 칸(620px)의 공정 구역과 자재 칸보다 좁아지지 않는다.
-  const narrowest = layoutAt(620);
-  for (const width of [1260, 1300, 1326, 1360, 1544, 1600, 2000]) {
+test('on a wide scene the plant runs across the whole width, with each material under its own station', () => {
+  assert.equal(L.wideFrom, 1060);
+  assert.equal(L.tallFrom, 1400);
+  assert.equal(layoutAt(1059).wide, false);
+  for (const width of wideWidths) {
     const layout = layoutAt(width);
-    assert.equal(layout.beside, true);
+    assert.equal(layout.wide, true);
     assert.equal(layout.mobile, false);
     assert.equal(layout.width, width, 'the scene is drawn at the width of its container');
-    const stageRight = layout.stage.x + layout.stage.width;
-    assert.ok(layout.stage.width >= narrowest.stage.width && stageRight < width, `the plant keeps the left part at ${width}: ${layout.stage.width}`);
-    // 폭이 넉넉하면 공정 구역이 절반 남짓을 쓴다.
-    if (width >= 1360) assert.ok(layout.stage.width >= width * 0.5, `the plant takes about half at ${width}: ${layout.stage.width}`);
+    assert.equal(layout.plant, L.widePlant);
+    // 옆이 비지 않는다: 바닥이 장면 폭을 거의 다 쓴다.
+    const bounds = iso.boundsOf(outermost(layout));
+    assert.ok(bounds.left <= 24 && width - bounds.right <= 24, `the floor spans the scene at ${width}: ${bounds.left}..${bounds.right}`);
     layout.columns.forEach((column, index) => {
-      assert.equal(column.grid, false);
-      assert.ok(column.width >= narrowest.columns[0].width, `column ${index} is wide enough for a request card at ${width}: ${column.width}`);
-      assert.ok(column.x >= stageRight && column.x + column.width <= width - 4);
-      assert.ok(Math.abs(column.y - layout.stage.y) <= 8, 'columns start level with the plant');
+      // 그 자재를 쓰는 공정의 설비 두 대가 모두 자재 칸의 바로 위에 있다.
+      for (const station of layout.machines[index]) {
+        assert.ok(station.x > column.x && station.x < column.x + column.width, `station ${index} stands above its column at ${width}: ${station.x} not in ${column.x}..${column.x + column.width}`);
+      }
+      // 칸이 넓어서 요청 카드를 두 줄로 놓는다. 그만큼 장면이 낮아진다.
+      assert.equal(column.grid, true);
+      const card = L.cardPosition(column, 0);
+      assert.ok(card.width >= 150, `a request card has room for its text at ${width}: ${card.width}`);
+      const last = L.cardPosition(column, 3);
+      assert.ok(last.y + last.height <= layout.height - 6, `the last card stays inside the scene at ${width}`);
       if (index > 0) assert.ok(column.x >= layout.columns[index - 1].x + layout.columns[index - 1].width + 8, 'columns do not touch');
     });
-    // 공정 구역과 자재 칸 가운데 더 긴 쪽이 장면의 높이를 정한다.
-    assert.ok(layout.height >= layout.stage.y + layout.stage.height);
-    assert.ok(layout.height >= layout.columns[0].y + 370);
+  }
+});
+
+test('the machines of the front lane do not cover the belt behind them', () => {
+  for (const width of [620, 880, 1059, ...wideWidths]) {
+    const layout = layoutAt(width);
+    const { plant, projection } = layout;
+    const top = plant.postHeight + plant.beamThickness + plant.capHeight;
+    const [far, near] = plant.lanes;
+    for (const station of plant.stations) {
+      const cap = L.plantPoint(layout, station, (near.belt[0] + near.belt[1]) / 2, top);
+      // 앞 설비의 꼭대기와 같은 가로 위치에서, 뒤 벨트의 앞쪽 모서리가 어디 있는지
+      const flow = (cap.x - projection.origin.x - far.belt[1] * projection.ey.x) / projection.ex.x;
+      if (flow < plant.flowStart) continue;
+      const edge = L.plantPoint(layout, flow, far.belt[1], plant.beltHeight);
+      assert.ok(cap.y >= edge.y - 2, `at ${width} the front machine reaches ${edge.y - cap.y}px over the belt behind`);
+    }
   }
 });
 
 test('a workpiece is placed by how far it has come along the flow', () => {
-  const layout = layoutAt(880);
-  for (const job of model.jobs) {
-    assert.equal(L.flowForJob(job, job.releaseAt - 0.01), null);
-    assert.equal(L.flowForJob(job, model.finishedAt(job)), null);
-    assert.equal(L.flowForJob(job, job.releaseAt), plant.flowStart);
+  for (const width of [880, 1395]) for (const job of model.jobs) {
+    const layout = layoutAt(width);
+    const { plant } = layout;
+    assert.equal(L.flowForJob(job, job.releaseAt - 0.01, plant), null);
+    assert.equal(L.flowForJob(job, model.finishedAt(job), plant), null);
+    assert.equal(L.flowForJob(job, job.releaseAt, plant), plant.flowStart);
     const route = model.visitsFor(job);
     route.forEach(visit => {
-      assert.equal(L.flowForJob(job, visit.enterAt), plant.stations[visit.processIndex]);
-      assert.equal(L.flowForJob(job, (visit.enterAt + visit.exitAt) / 2), plant.stations[visit.processIndex], 'it stays put while the machine works');
+      assert.equal(L.flowForJob(job, visit.enterAt, plant), plant.stations[visit.processIndex]);
+      assert.equal(L.flowForJob(job, (visit.enterAt + visit.exitAt) / 2, plant), plant.stations[visit.processIndex], 'it stays put while the machine works');
     });
     // 화면 위의 자리는 흐름 위치를 그대로 옮긴 것이다.
     const middle = (route[0].exitAt + route[1].enterAt) / 2;
     const lane = plant.lanes[job.lane];
-    const expected = L.plantPoint(layout, L.flowForJob(job, middle), (lane.belt[0] + lane.belt[1]) / 2, plant.beltHeight);
+    const expected = L.plantPoint(layout, L.flowForJob(job, middle, plant), (lane.belt[0] + lane.belt[1]) / 2, plant.beltHeight);
     assert.deepEqual(plain(L.positionForJob(job, middle, layout)), plain(expected));
     let last = -Infinity;
     for (let time = job.releaseAt; time < model.finishedAt(job); time += 0.05) {
-      const flow = L.flowForJob(job, time);
+      const flow = L.flowForJob(job, time, plant);
       assert.ok(flow >= last - 1e-9, 'a workpiece never moves backwards');
       last = flow;
     }
@@ -197,12 +225,12 @@ test('a workpiece is placed by how far it has come along the flow', () => {
   const job = model.jobs[0];
   const [first, second] = model.visitsFor(job);
   const hops = new Set();
-  for (let time = first.exitAt; time < second.enterAt; time += 0.01) hops.add(L.flowForJob(job, time, true));
+  for (let time = first.exitAt; time < second.enterAt; time += 0.01) hops.add(L.flowForJob(job, time, plant, true));
   assert.deepEqual([...hops].sort((a, b) => a - b), [plant.stations[first.processIndex], plant.stations[second.processIndex]]);
 });
 
 test('each request card has a place for every unit it asks for', () => {
-  for (const width of [240, 375, 619, 620, 1000, 1260, 1360, 1544]) {
+  for (const width of [240, 375, 619, 620, 1000, 1059, ...wideWidths]) {
     const layout = layoutAt(width);
     for (const column of layout.columns) {
       for (let index = 0; index < 4; index++) {

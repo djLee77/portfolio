@@ -158,8 +158,8 @@
 .bn-orders__cause { grid-column: 2 / 4; grid-row: 3; color: var(--bn-muted); font-size: .8125rem; line-height: 1.5; transition: opacity .45s ease; }
 .bn-orders__cause[data-on='false'] { opacity: 0; visibility: hidden; }
 .bn-orders__cause strong { margin-right: .4rem; color: var(--bn-hot); font-weight: 700; }
-/* 카드가 넓으면 완료·납기 시각을 이름 옆에 적어 줄을 하나 줄인다. */
-@container (min-width: 23rem) {
+/* 카드가 넓으면 완료·납기 시각을 이름 옆에 적어 줄을 하나 줄인다. 한 줄에 292px이 필요하다. */
+@container (min-width: 19rem) {
   .bn-orders li > * { grid-template-columns: auto auto 1fr auto; }
   .bn-orders__times { grid-column: 3; grid-row: 1; }
   .bn-status { grid-column: 4; }

@@ -91,12 +91,13 @@ test('the material demo reserves its scene height in the stylesheet', () => {
   const height = width => layout.createSceneLayout(width).height;
   const declared = declaredHeights(css('MaterialCheckDemo'), 'material-check-demo', 'material-check-demo__scene');
   assert.equal(declared.container, true, 'the demo is a size container');
-  // 620px부터 넓은 구도, besideFrom부터는 자재 칸이 공정 구역 옆에 놓이는 구도다.
-  assert.deepEqual(declared.bands.map(([from]) => from), [620, layout.besideFrom]);
-  assert.equal(declared.bands[1][1], height(layout.besideFrom));
-  assert.equal(declared.bands[1][1], height(1600));
-  assert.equal(declared.bands[0][1], height(layout.besideFrom - 1));
-  assert.notEqual(declared.bands[0][1], declared.bands[1][1]);
+  // 620px부터 흐름이 옆으로 가는 구도, wideFrom부터는 설비 라인이 칸 전체를 쓰는 구도, tallFrom부터는 조금 더 높은 구도다.
+  assert.deepEqual(declared.bands.map(([from]) => from), [620, layout.wideFrom, layout.tallFrom]);
+  declared.bands.forEach(([from, declaredHeight], index) => {
+    const until = declared.bands[index + 1]?.[0] ?? 1700;
+    assert.equal(declaredHeight, height(from), `from ${from}px`);
+    assert.equal(declaredHeight, height(until - 1), `up to ${until - 1}px`);
+  });
   assert.equal(declared.breakpoint, 620);
   assert.equal(declared.wide, height(1000));
   assert.equal(declared.wide, height(620));

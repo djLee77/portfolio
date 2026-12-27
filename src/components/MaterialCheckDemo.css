@@ -40,9 +40,13 @@
 @container (min-width: 620px) {
   .material-check-demo__scene { height: 799px; }
 }
-/* 넓은 칸에서는 자재 칸이 공정 구역 옆에 놓여 장면이 짧아진다. */
-@container (min-width: 1260px) {
-  .material-check-demo__scene { height: 432px; }
+/* 넓은 칸에서는 설비 라인이 칸의 폭을 다 쓰고, 그 아래 자재 칸은 요청 카드를 두 줄로 놓아 낮아진다.
+   카드 전체의 높이가 바로 위의 병목 데모와 같아지는 값이다. */
+@container (min-width: 1060px) {
+  .material-check-demo__scene { height: 677px; }
+}
+@container (min-width: 1400px) {
+  .material-check-demo__scene { height: 713px; }
 }
 .material-check-demo__scene text { fill: var(--foreground); font-family: inherit; font-weight: 500; font-size: 14px; }
 .material-check-demo__scene .ma-small { font-size: 12px; }
