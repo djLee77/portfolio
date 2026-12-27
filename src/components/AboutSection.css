@@ -1,0 +1,37 @@
+/* About의 배치. 넓은 화면에서는 Introduction 옆에 Experience와 Education을 놓고, Activities는 그 아래 전체 폭에 펼친다. */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.5rem 5rem; }
+.about-side { display: flex; flex-direction: column; gap: 3.5rem; min-width: 0; }
+.about-activities { grid-column: 1 / -1; }
+.about-activities__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+
+/* 두 칸의 폭 비율은 Introduction과 오른쪽 카드 두 장의 높이가 비슷해지도록 화면에서 재어 정했다.
+   칸이 좁으면 글이 긴 Introduction이 더 빨리 길어지므로 조금 넓게 준다. */
+@media (min-width: 1080px) {
+  .about-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+}
+@media (min-width: 1320px) {
+  .about-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+/* 활동은 셋이라 한 줄에 셋을 놓거나 한 줄에 하나씩 쌓는다. 둘씩 놓으면 마지막 줄이 빈다. */
+@media (min-width: 900px) {
+  .about-activities__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* 그래도 남는 높이 차이는 Experience 카드가 받아, 두 칸의 아래쪽 끝이 맞는다. */
+.about-experience { display: flex; flex-direction: column; flex: 1 1 auto; }
+.about-experience > .about-card { flex: 1 1 auto; }
+
+.about-card { padding: 1.5rem; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-card); }
+.about-card__name { color: var(--text-primary); font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+.about-card__date { color: var(--accent-ink); font-size: 0.95rem; font-weight: 800; letter-spacing: 0.05em; white-space: nowrap; }
+
+.about-heading { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 2rem; }
+.about-heading::before { content: ''; width: 4px; height: 1.5rem; border-radius: 2px; background: var(--accent); }
+.about-heading h3 { color: var(--text-primary); font-size: 1.8rem; font-weight: 800; letter-spacing: -0.03em; }
+
+/* 활동 하나: 왼쪽 선과 그 위의 점, 시기, 이름, 설명 */
+.about-activity { position: relative; padding-left: 1.5rem; border-left: 2px solid var(--line); }
+.about-activity::before { content: ''; position: absolute; left: -5px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.about-activity__date { margin-bottom: 0.4rem; color: var(--text-secondary); font-size: 0.9rem; font-weight: 700; }
+.about-activity__name { margin-bottom: 0.4rem; color: var(--text-primary); font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+.about-activity__text { color: var(--text-secondary); font-size: 1.05rem; line-height: 1.6; }
