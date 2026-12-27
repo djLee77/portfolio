@@ -107,7 +107,7 @@
 .bottleneck-demo__scene .bn-cursor { transition-property: transform, opacity; transition-timing-function: linear, ease; }
 .bottleneck-demo__scene .bn-cursor line { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 3; }
 .bottleneck-demo__scene .bn-cursor polygon { fill: var(--accent); }
-.bottleneck-demo__scene .bn-cursor.is-done { opacity: 0; }
+.bottleneck-demo__scene .bn-cursor.is-off { opacity: 0; }
 
 .bottleneck-demo__legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; margin-top: .8rem; padding: 0; list-style: none; color: var(--bn-muted); font-size: .8125rem; }
 .bottleneck-demo__legend li { display: inline-flex; align-items: center; gap: .4rem; }
@@ -124,9 +124,12 @@
 /* 카드 안의 배치는 카드의 폭에 따라 정한다. */
 .bn-card { container-type: inline-size; min-width: 0; padding: 1rem 1.1rem 1.1rem; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .bn-card h5 { margin: 0 0 .7rem; color: var(--bn-muted); font-size: .8125rem; font-weight: 700; letter-spacing: .02em; }
-/* 제 차례가 오기 전에는 제목만 보인다. 자리는 처음부터 잡혀 있어서 내용이 나타나도 아래가 밀리지 않는다. */
-.bn-card > :not(h5) { transition: opacity .45s ease; }
-.bn-card[data-on='false'] > :not(h5) { opacity: 0; visibility: hidden; }
+/* 제 차례가 오기 전에는 이름과 빈 막대만 보이고, 계산 결과는 차례가 왔을 때 나타난다. 자리는 처음부터 잡혀 있어서 아래가 밀리지 않는다. */
+.bn-card :is(.bn-machines__name em, .bn-machines__value, .bn-orders__times, .bn-status, .bn-fall__due, .bn-fall__hours, .bn-fall__sum) { transition: opacity .45s ease; }
+.bn-card[data-on='false'] :is(.bn-machines__name em, .bn-machines__value, .bn-orders li > *, .bn-orders__cause, .bn-fall__due, .bn-fall__hours, .bn-fall__sum) { visibility: hidden; }
+.bn-card[data-on='false'] :is(.bn-machines__name em, .bn-machines__value, .bn-orders__times, .bn-status, .bn-fall__due, .bn-fall__hours, .bn-fall__sum) { opacity: 0; }
+/* 주문 줄은 버튼이라, 아직 누를 것이 없는 동안에는 버튼은 감추고 그 안의 색과 이름만 남긴다. */
+.bn-card[data-on='false'] :is(.bn-dot, .bn-orders__name) { visibility: visible; pointer-events: none; }
 .bn-card ul, .bn-card ol { margin: 0; padding: 0; list-style: none; }
 
 .bn-machines { display: grid; gap: .75rem; }

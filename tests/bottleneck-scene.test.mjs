@@ -24,7 +24,7 @@ const run = model.simulate();
 const report = model.analyze(run);
 const built = script.buildScript(run, report);
 const css = readFileSync(new URL('../src/components/BottleneckDemo.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const view = readFileSync(new URL('../src/components/BottleneckDemo.tsx', import.meta.url), 'utf8');
+const view = readFileSync(new URL('../src/components/BottleneckDemo.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 test('the story runs in six steps, from releasing the orders to naming the causes', () => {
   assert.deepEqual(plain(script.phases.map(phase => [phase.id, phase.name])), [
@@ -143,7 +143,30 @@ test('the demo page lists the same steps, reserves its caption, and says the dat
   assert.match(view, /className="bottleneck-demo__sizer" aria-hidden="true"/);
   assert.match(view, /공개 설명을 위해 새로 구성한 독립 데모입니다\. 설비·주문·시간은 가상이며 실제 고객 데이터와 내부 규칙을 포함하지 않습니다\./);
   assert.match(view, /role="img"/);
-  // 움직임을 줄인 환경에서는 저절로 재생하지 않고 결과부터 보여 준다.
+  // 움직임을 줄인 환경에서는 결과부터 보여 준다.
   assert.match(view, /prefers-reduced-motion: reduce/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.bottleneck-demo[^{]*\{[^}]*transition:\s*none/);
+});
+
+test('no demo starts by itself: playing begins only from a control', () => {
+  // 화면에 들어왔는지는 재생 중인 데모를 멈췄다 이어 가는 데만 쓴다.
+  const observer = view.match(/new IntersectionObserver\([\s\S]*?\n    \}\);\n/)?.[0] ?? '';
+  assert.match(observer, /setVisible/);
+  assert.doesNotMatch(observer, /setRunning/);
+  assert.equal((view.match(/setRunning\(true\)/g) ?? []).length, 1, 'only the play button starts it');
+  assert.match(view, /const onPlay = \(\) => \{[\s\S]*?setRunning\(true\);\n  \};/);
+  for (const name of ['BottleneckDemo.tsx', 'workerSelectionAnimation.ts', 'materialCheckAnimation.ts']) {
+    const source = readFileSync(new URL(`../src/components/${name}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /autoStarted|isWellInView/, name);
+  }
+});
+
+test('before it is played, the schedule shows no clock and the result cards show what they will hold', () => {
+  // 시계선은 08:00에 서 있는 동안 시각과 설비 이름을 가린다. 시계가 움직이기 시작할 때 나타난다.
+  assert.match(view, /className=\{clock > calendar\.start && phase < from\.late \? 'bn-cursor' : 'bn-cursor is-off'\}/);
+  assert.match(css, /\.bn-cursor\.is-off \{ opacity: 0; \}/);
+  // 재생을 누르기 전에도 카드가 비어 보이지 않는다: 이름과 빈 막대는 두고, 계산 결과만 감춘다.
+  assert.doesNotMatch(css, /\.bn-card\[data-on='false'\] > :not\(h5\)/);
+  const hidden = css.match(/\.bn-card\[data-on='false'\] :is\(([^)]*)\) \{[^}]*visibility: hidden/)?.[1].split(',').map(each => each.trim());
+  assert.deepEqual(hidden?.toSorted(), ['.bn-fall__due', '.bn-fall__hours', '.bn-fall__sum', '.bn-machines__name em', '.bn-machines__value', '.bn-orders li > *', '.bn-orders__cause'].toSorted());
 });

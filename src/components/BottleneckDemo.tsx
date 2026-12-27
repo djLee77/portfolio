@@ -5,7 +5,6 @@ import type { OrderId, Span } from './bottleneckModel';
 import { sceneLayout, timeX } from './bottleneckLayout';
 import type { BottleneckLayout } from './bottleneckLayout';
 import { buildScript, clockText, hoursText, phases, waterfallOf } from './bottleneckScript';
-import { isWellInView } from './demoVisibility';
 import { boxFaces, project, quad, toPoints } from './isometric';
 import type { BoxFaces } from './isometric';
 import './BottleneckDemo.css';
@@ -168,9 +167,9 @@ function Scene({ layout, phase, clock, sweepFrom, sweepSeconds }: SceneProps) {
         );
       })}
 
-      {/* 시계. 시간 축이 화면 가로와 나란해서 옆으로만 움직이면 된다. */}
+      {/* 시계. 시간 축이 화면 가로와 나란해서 옆으로만 움직이면 된다. 08:00에 서 있는 동안은 시각과 설비 이름을 가리므로 숨긴다. */}
       <g
-        className={phase < from.late ? 'bn-cursor' : 'bn-cursor is-done'}
+        className={clock > calendar.start && phase < from.late ? 'bn-cursor' : 'bn-cursor is-off'}
         style={{ transform: `translateX(${((clock - calendar.start) * layout.hourWidth).toFixed(1)}px)`, transitionDuration: `${sweepSeconds}s, 0.3s` }}
       >
         <line x1={cursorTop.x} y1={cursorTop.y - 4} x2={cursorBottom.x} y2={cursorBottom.y} />
@@ -188,7 +187,7 @@ export function BottleneckDemo() {
   const titleId = useId();
   const descriptionId = useId();
   const [reduced, setReduced] = useState(() => window.matchMedia(reducedMotion).matches);
-  // 움직임을 줄인 환경에서는 저절로 재생하지 않고 결과부터 보여 준다.
+  // 움직임을 줄인 환경에서는 결과부터 보여 준다.
   const [view, setView] = useState(() => {
     const phase = window.matchMedia(reducedMotion).matches ? lastPhase : 0;
     return { phase, sweepFrom: phases[phase].clock };
@@ -198,9 +197,6 @@ export function BottleneckDemo() {
   const [hidden, setHidden] = useState(() => document.hidden);
   const [width, setWidth] = useState(0);
   const [selected, setSelected] = useState<OrderId>(script.focus);
-  const autoStarted = useRef(false);
-  const phaseRef = useRef(view.phase);
-  useEffect(() => { phaseRef.current = view.phase; }, [view.phase]);
 
   // 단계를 옮긴다. 앞으로 갈 때는 시계가 지금 자리에서 출발하고, 뒤로 갈 때는 바로 그 시각으로 간다.
   const go = (next: number) => setView(current => ({
@@ -218,21 +214,15 @@ export function BottleneckDemo() {
     return () => observer.disconnect();
   }, []);
 
-  // 화면에 충분히 들어오면 한 번만 저절로 시작한다. 화면 밖이거나 탭이 가려져 있으면 멈춰 있는다.
+  // 재생은 버튼을 눌러야 시작한다. 재생 중에 화면 밖으로 나가거나 탭이 가려지면 멈췄다가, 돌아오면 이어 간다.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const media = window.matchMedia(reducedMotion);
     const observer = new IntersectionObserver(entries => {
       const entry = entries[entries.length - 1];
-      if (!entry) return;
-      setVisible(entry.isIntersecting);
-      if (!autoStarted.current && !media.matches && phaseRef.current === 0
-        && isWellInView(entry.intersectionRect.height, entry.boundingClientRect.height, entry.rootBounds?.height ?? window.innerHeight)) {
-        autoStarted.current = true;
-        setRunning(true);
-      }
-    }, { threshold: Array.from({ length: 11 }, (_, index) => index / 10) });
+      if (entry) setVisible(entry.isIntersecting);
+    });
     observer.observe(root);
     const onHidden = () => setHidden(document.hidden);
     const onMotion = () => { setReduced(media.matches); if (media.matches) setRunning(false); };

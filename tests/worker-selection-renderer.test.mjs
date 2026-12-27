@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 
 // 작업자 선정 데모의 화면 코드(src/components/workerSelectionAnimation.ts)를 가짜 DOM 위에서 돌려 본다.
-// 저절로 시작하는 시점, 스위치에 따른 결말, 움직임을 줄인 환경, 정리(cleanup)를 확인한다.
+// 재생 버튼을 눌러야 시작하는지, 스위치에 따른 결말, 움직임을 줄인 환경, 정리(cleanup)를 확인한다.
 // 장면은 입체로 그린다: 임시 배치는 레인 위에 떠 있고, 확정되면 내려앉고, 되돌리면 떠올라 사라진다.
 const loaded = new Map();
 function loadModule(name, platform) {
@@ -60,6 +60,8 @@ function mount({ reducedMotion = false, width = 880 } = {}) {
     root, parts, stages, frames, counts, dispose,
     watched: () => watchers[0]?.target,
     click: element => element.dispatchEvent(new Event('click')),
+    /** 장면이 화면에 보이는 상태에서 재생 버튼을 눌러 시작한다. */
+    start: () => { demo.show(); demo.click(parts.play); },
     stage: id => stages[stageIds.indexOf(id)],
     /** 장면(높이 400)의 일부가 화면(높이 800)에 보이게 된 상황을 알린다. */
     show: (visibleHeight = 400) => {
@@ -116,13 +118,17 @@ test('the timetable is drawn before anything plays', () => {
   assert.equal(demo.parts.message.textContent, captionsOf(true).candidates);
 });
 
-test('it starts by itself once the scene is well in view', () => {
+test('coming into view does not start it; only the play button does', () => {
   const demo = mount();
   assert.equal(demo.watched(), demo.parts.scene);
-  demo.show(100);
-  assert.equal(demo.root.dataset.running, 'false');
-  assert.equal(demo.frames.size, 0);
-  demo.show(300);
+  for (const visible of [100, 300, 400, 0, 400]) {
+    demo.show(visible);
+    assert.equal(demo.root.dataset.running, 'false', `still at rest with ${visible}px on screen`);
+    assert.equal(demo.frames.size, 0);
+  }
+  assert.equal(demo.root.dataset.phase, 'candidates');
+  assert.equal(demo.parts.play.textContent, '재생');
+  demo.start();
   assert.equal(demo.root.dataset.running, 'true');
   assert.equal(demo.frames.size, 1);
   assert.equal(demo.parts.play.textContent, '일시정지');
@@ -130,7 +136,7 @@ test('it starts by itself once the scene is well in view', () => {
 
 test('played to the end with the constraint on, the second job is rolled back', () => {
   const demo = mount();
-  demo.show();
+  demo.start();
   demo.run(28);
   assert.equal(demo.root.dataset.phase, 'done');
   assert.equal(demo.root.dataset.running, 'false');
@@ -152,7 +158,7 @@ test('played to the end with the constraint on, the second job is rolled back', 
 
 test('turning the constraint off replays the last stage and confirms both jobs', () => {
   const demo = mount();
-  demo.show();
+  demo.start();
   demo.run(28);
   demo.setConstraint(false);
   assert.equal(demo.root.dataset.phase, 'resolve');
@@ -166,9 +172,9 @@ test('turning the constraint off replays the last stage and confirms both jobs',
   assert.equal(demo.parts.message.textContent, captionsOf(false).done);
 });
 
-test('it starts by itself only once', () => {
+test('once finished it stays finished, however often it leaves and comes back', () => {
   const demo = mount();
-  demo.show();
+  demo.start();
   demo.run(28);
   demo.show(0);
   demo.show();
@@ -177,11 +183,14 @@ test('it starts by itself only once', () => {
   assert.equal(demo.frames.size, 0);
 });
 
-test('once the user has used a control, coming into view no longer starts it', () => {
+test('a demo paused by the user stays paused when it comes back on screen', () => {
   const demo = mount();
-  demo.click(demo.parts.play);
+  demo.start();
+  demo.run(2);
   demo.click(demo.parts.play);
   assert.equal(demo.root.dataset.running, 'false');
+  demo.run(0.1);
+  demo.show(0);
   demo.show();
   assert.equal(demo.root.dataset.running, 'false');
   assert.equal(demo.frames.size, 0);
@@ -189,7 +198,7 @@ test('once the user has used a control, coming into view no longer starts it', (
 
 test('pausing keeps the picture where it is', () => {
   const demo = mount();
-  demo.show();
+  demo.start();
   demo.run(5);
   demo.click(demo.parts.play);
   assert.equal(demo.root.dataset.running, 'false');
@@ -204,7 +213,7 @@ test('pausing keeps the picture where it is', () => {
 
 test('leaving the screen pauses and coming back resumes', () => {
   const demo = mount();
-  demo.show();
+  demo.start();
   // 4초쯤이면 첫 후보의 스케줄을 훑는 중이라, 재생이 이어지면 그림이 반드시 달라진다.
   demo.run(4);
   demo.show(0);
@@ -289,7 +298,6 @@ test('the markup stays well formed through the whole story, wide and narrow', ()
 test('captions are not announced until the user touches a control', () => {
   const demo = mount();
   demo.show();
-  demo.run(5);
   assert.equal(demo.parts.message.attributes.has('aria-live'), false);
   demo.click(demo.parts.next);
   assert.equal(demo.parts.message.attributes.get('aria-live'), 'polite');
@@ -305,7 +313,7 @@ test('the caption box reserves room for every caption of both endings', () => {
 
 test('cleanup stops frames, observers and controls', () => {
   const demo = mount();
-  demo.show();
+  demo.start();
   demo.dispose();
   assert.equal(demo.frames.size, 0);
   assert.equal(demo.counts.disconnected, 2);
@@ -342,14 +350,14 @@ test('a tentative block floats above its lane and lands when it is confirmed', (
   assert.match(held.parts.rows.innerHTML, /wk-tentative/);
 
   const done = mount();
-  done.show();
+  done.start();
   done.run(28);
   assert.deepEqual(floatsOf(done, 'J1'), [{ lift: 0, opacity: 1 }, { lift: 0, opacity: 1 }, { lift: 0, opacity: 1 }]);
 });
 
 test('a block comes down from above as it is placed', () => {
   const demo = mount();
-  demo.show();
+  demo.start();
   demo.click(demo.stage('main'));
   assert.deepEqual(floatsOf(demo, 'J1'), []);
   // Main 블록은 이 단계가 시작되고 1.2초 뒤부터 0.9초 동안 내려온다.
@@ -363,7 +371,7 @@ test('a block comes down from above as it is placed', () => {
 
 test('a block that is rolled back rises and fades away', () => {
   const demo = mount();
-  demo.show();
+  demo.start();
   demo.click(demo.stage('resolve'));
   assert.deepEqual(floatsOf(demo, 'J2'), [{ lift: restingLift(demo), opacity: 1 }]);
   // 두 번째 작업은 이 단계가 시작되고 2.6초 뒤부터 0.9초에 걸쳐 되돌려진다.
@@ -382,7 +390,7 @@ test('fatigue is drawn as the height of a column and grows with the hours worked
   // 처음 피로도는 6, 2, 3, 4, 5다.
   assert.ok(before.W3 > 0);
   assert.ok(Math.abs(before.W1 - before.W3 * 2) < 0.11 && Math.abs(before.W2 * 3 - before.W3 * 2) < 0.31);
-  demo.show();
+  demo.start();
   demo.run(28);
   // W3은 5시간, W2는 2시간 일했다. 되돌려진 W4와 뽑히지 않은 W1, W5는 그대로다.
   assert.ok(Math.abs(columnOf(demo, 'W3') - before.W3 * 8 / 3) < 0.11);
@@ -393,7 +401,7 @@ test('fatigue is drawn as the height of a column and grows with the hours worked
 test('a pane sweeps a lane only while its window is being checked', () => {
   const demo = mount();
   assert.doesNotMatch(demo.parts.rows.innerHTML, /data-scan-head/);
-  demo.show();
+  demo.start();
   // 첫 후보 W1의 스케줄은 3.0초부터 1.1초 동안 훑는다.
   demo.run(3.5);
   assert.match(demo.parts.rows.innerHTML, /data-scan-head="W1"/);
@@ -407,7 +415,7 @@ test('each machine shows whether its job could start', () => {
   assert.deepEqual(machineOf(demo, 'E1'), { state: 'pending', lamp: 'ok' });
   // 두 번째 작업은 아직 들어오지 않았다. 제약이 켜져 있으면 설비의 등이 처음부터 그 사실을 알린다.
   assert.deepEqual(machineOf(demo, 'E2'), { state: 'idle', lamp: 'constrained' });
-  demo.show();
+  demo.start();
   demo.run(28);
   assert.deepEqual(machineOf(demo, 'E1'), { state: 'running', lamp: 'ok' });
   assert.deepEqual(machineOf(demo, 'E2'), { state: 'blocked', lamp: 'constrained' });
@@ -420,7 +428,7 @@ test('each machine shows whether its job could start', () => {
 test('statuses are written beside the lanes when wide and in a list below when narrow', () => {
   const texts = (demo, label) => [...demo.parts.labels.innerHTML.matchAll(new RegExp(`<text x="([\\d.]+)" y="([\\d.]+)" ([^>]*)>${label}</text>`, 'g'))];
   const wide = mount({ width: 880 });
-  wide.show();
+  wide.start();
   wide.run(28);
   assert.doesNotMatch(wide.parts.labels.innerHTML, /data-roster/);
   assert.equal(texts(wide, '확정').length, 2);
@@ -430,7 +438,7 @@ test('statuses are written beside the lanes when wide and in a list below when n
   assert.ok(880 - Number(undone[1]) >= 140, 'the longest status has room to its right');
 
   const narrow = mount({ width: 300 });
-  narrow.show();
+  narrow.start();
   narrow.run(28);
   assert.equal((narrow.parts.labels.innerHTML.match(/data-roster="W\d"/g) ?? []).length, 5);
   const [listed] = texts(narrow, '되돌림 · 피로도 그대로');
@@ -456,7 +464,7 @@ test('a role name is written on a block only while the block rests', () => {
   // 블록이 내려오거나 떠오르는 동안에는 글자가 다른 작업자의 이름 위를 지나가므로 적지 않는다.
   const roleLabels = demo => [...demo.parts.labels.innerHTML.matchAll(/>(Main|Sub)<\/text>/g)].map(match => match[1]).sort();
   const demo = mount({ width: 880 });
-  demo.show();
+  demo.start();
   demo.click(demo.stage('main'));
   demo.run(1.65);
   assert.equal(floatsOf(demo, 'J1').length, 1, 'the block is on its way down');

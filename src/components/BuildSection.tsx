@@ -7,7 +7,7 @@ import { projects } from './buildProjects';
 import './BuildSection.css';
 
 // 프로젝트를 위에서 아래로 읽는 목록이다. 스크롤에 묶인 전환이나 카드 안쪽 스크롤 없이 내용이 모두 펼쳐져 있다.
-// 데모가 있는 항목은 글 아래에 데모를 그대로 펼쳐 두고, 화면에 들어오면 재생한다.
+// 데모가 있는 항목은 글 아래에 데모를 그대로 펼쳐 두고, 재생 버튼을 누르면 움직인다.
 // 항목마다 주소(#id)가 있어 상단 바로가기나 바깥 링크에서 바로 올 수 있다.
 export function BuildSection() {
   return (

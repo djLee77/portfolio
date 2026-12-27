@@ -17,9 +17,8 @@ function loadModule(name, dependencies = {}, platform = {}) {
 const model = loadModule('materialCheckModel');
 const iso = loadModule('isometric');
 const geometry = loadModule('materialCheckLayout', { './materialCheckModel': model, './isometric': iso });
-const visibility = loadModule('demoVisibility');
 /** 화면 코드가 불러 쓰는 모듈들 */
-const rendererDependencies = { './materialCheckModel': model, './materialCheckLayout': geometry, './demoVisibility': visibility, './isometric': iso };
+const rendererDependencies = { './materialCheckModel': model, './materialCheckLayout': geometry, './isometric': iso };
 /** 화면 코드가 채우는 요소들. 공정 구역(plant)은 라인별로 뒤에서 앞으로 그려야 해서 설비와 작업물이 한 층에 있다. */
 const partNames = ['scene', 'play', 'next', 'message', 'sizer', 'environment', 'plant', 'materials', 'requests', 'flight', 'labels'];
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -190,7 +189,7 @@ test('renderer supports concurrent workpieces, replay, reduced motion, and clean
   }
 });
 
-// The demo now sits in the page itself instead of a dialog, so it decides on its own when to start.
+// The demo sits in the page itself. It only starts when its play button is pressed.
 function mountMaterial({ reducedMotion = false, width = 880 } = {}) {
   class Element extends EventTarget {
     innerHTML = ''; textContent = ''; dataset = {}; style = {}; attributes = new Map(); disabled = false; children = [];
@@ -236,17 +235,36 @@ function mountMaterial({ reducedMotion = false, width = 880 } = {}) {
   };
 }
 
-test('the material demo starts by itself once its scene fills half the screen', () => {
+test('scrolling to the material demo does not start it; only the play button does', () => {
   const demo = mountMaterial();
   assert.equal(demo.watched(), demo.parts.scene);
-  demo.show(200);
-  assert.equal(demo.frames.size, 0);
-  assert.equal(demo.parts.play.textContent, '애니메이션 재생');
-  demo.show(450);
+  for (const visible of [200, 450, 800, 0, 800]) {
+    demo.show(visible);
+    demo.run(1);
+    assert.equal(demo.frames.size, 0, `still at rest with ${visible}px on screen`);
+    assert.equal(demo.parts.play.textContent, '애니메이션 재생');
+  }
+  assert.equal(demo.root.dataset.marks, '0');
+  demo.click(demo.parts.play);
   assert.equal(demo.frames.size, 1);
   assert.equal(demo.parts.play.textContent, '일시정지');
   demo.run(6);
   assert.equal(demo.root.dataset.activeMachines, '4');
+});
+
+test('the material demo pauses while it is off screen and goes on when it is back', () => {
+  const demo = mountMaterial();
+  demo.click(demo.parts.play);
+  demo.run(3);
+  demo.show(0);
+  demo.run(0.1);
+  const away = demo.parts.plant.innerHTML;
+  demo.run(3);
+  assert.equal(demo.parts.plant.innerHTML, away);
+  assert.equal(demo.frames.size, 0);
+  demo.show(450);
+  demo.run(1);
+  assert.notEqual(demo.parts.plant.innerHTML, away);
 });
 
 test('with reduced motion the material demo shows the finished allocation and stays still', () => {
@@ -259,7 +277,7 @@ test('with reduced motion the material demo shows the finished allocation and st
   assert.equal(demo.root.dataset.phase, 'done');
 });
 
-test('once the user has used the controls the material demo no longer starts by itself', () => {
+test('a material demo paused by the user stays paused when it comes back on screen', () => {
   const demo = mountMaterial();
   demo.click(demo.parts.play);
   demo.click(demo.parts.play);
